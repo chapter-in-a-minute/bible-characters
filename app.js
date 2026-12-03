@@ -52,16 +52,39 @@ async function bookData(b) {
   try { BIB[b] = await (await fetch('data/bible/' + b + '.json')).json(); } catch (_) { BIB[b] = null; }
   return BIB[b];
 }
-function stripRefs(t) { return String(t || '').replace(CITE_RE, (m, g) => isCite(g) ? '' : m); }
+const SRC_RE = /ملطي|كلاين|Klein|قاموس|معجم|سيفاريا|BDB|Strong|سترونغ|بايبل هاب|الأنبا تكلا|شنود|الكرازة|spsa|stmaryztn|popeshen|تفسير|القمص|الموقع|موقع|محاضرة|عظة|كتاب|مقال|بحث آلي|الفيديو|مطبعة|ملخص/;
+function groups(s) {
+  const out = []; let d = 0, st = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '(') { if (d === 0) st = i; d++; }
+    else if (c === ')' && d > 0) { d--; if (d === 0) out.push([st, i + 1]); }
+  }
+  return out;
+}
+const isRef = g => isCite(g) || SRC_RE.test(g);
+function splitRefs(text) {
+  const s = String(text == null ? '' : text), parts = []; let i = 0;
+  for (const [a, b] of groups(s)) {
+    const g = s.slice(a + 1, b - 1);
+    if (!isRef(g)) continue;
+    parts.push({t: s.slice(i, a).replace(/[ \u00A0]+$/, '')}, {r: g});
+    i = b;
+  }
+  parts.push({t: s.slice(i)});
+  return parts;
+}
+function stripRefs(t) { return splitRefs(t).map(p => p.r ? '' : p.t).join(''); }
 let REFS = [];
 function cite(text) {
-  return esc(text).replace(CITE_RE, (m, g) => {
-    if (!isCite(g)) return m;
+  return splitRefs(text).map(p => {
+    if (!p.r) return esc(p.t);
+    const g = p.r;
     let i = REFS.findIndex(r => r.t === g);
     if (i < 0) { REFS.push({t: g, p: parseRef(g)}); i = REFS.length - 1; }
     const n = ar(i + 1);
     return `<sup class="rn" id="rn${i + 1}"><button class="rb" data-r="${i}" aria-label="المرجع ${n}: ${esc(g)}">${n}</button></sup>`;
-  });
+  }).join('');
 }
 function refList() {
   if (!REFS.length) return '';
