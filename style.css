@@ -267,3 +267,7 @@ body.mo{background-color:var(--wash);background-attachment:fixed}
 .era[data-open="0"] .grid{display:none}
 .era[data-open="0"] .eh .ei{display:none}
 .era[data-open="0"] .eh{margin-bottom:0}
+
+.fact .v,.fact{min-width:0;overflow-wrap:anywhere}
+.fact .v *{max-width:100%}
+.secb{overflow-wrap:anywhere}
