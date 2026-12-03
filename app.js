@@ -291,13 +291,14 @@ function homeBody() {
   }
   const list = DATA.characters.filter(passes);
   if (!list.length) return `<div class="empty">${filter === 'fav' ? 'لم تضف أي شخصية إلى المفضلة بعد.<br>افتح شخصية واضغط «★ مفضلة».' : 'لا توجد شخصيات هنا.'}</div>`;
-  let k = 0;
+  let k = 0; const eraOpen = store.get('eras', {});
   return DATA.eras.map(e => {
     const cs = list.filter(c => c.era === e.id);
     if (!cs.length) return '';
     k++;
     const nt = cs.filter(c => c.testament === 'nt').length > cs.length / 2 ? 'العهد الجديد' : 'العهد القديم';
-    return `<section class="era tn mo mo-${motif(e.id)}" style="--h:${hue(e.id)}"><header class="eh"><span class="no">${ar(k)}</span><div><small>${nt} &nbsp;|&nbsp; ${ar(cs.length)} ${cs.length > 10 ? 'شخصية' : cs.length > 2 ? 'شخصيات' : 'شخصيتان'}</small><h2>${esc(e.title)}</h2>${e.intro ? `<p>${esc(e.intro)}</p>` : ''}</div></header><div class="grid">${cs.map(c => card(c)).join('')}</div></section>`;
+    const op = eraOpen[e.id] !== false;
+    return `<section class="era tn mo mo-${motif(e.id)}" data-era="${esc(e.id)}"${op ? '' : ' data-open="0"'} style="--h:${hue(e.id)}"><h2 class="ehw"><button class="eh" aria-expanded="${op}"><span class="no">${ar(k)}</span><span class="eb"><small>${nt} &nbsp;|&nbsp; ${ar(cs.length)} ${cs.length > 10 ? 'شخصية' : cs.length > 2 ? 'شخصيات' : 'شخصيتان'}</small><span class="et">${esc(e.title)}</span>${e.intro ? `<span class="ei">${esc(e.intro)}</span>` : ''}</span><i class="chev" aria-hidden="true"></i></button></h2><div class="grid">${cs.map(c => card(c)).join('')}</div></section>`;
   }).join('');
 }
 function filtersHtml() {
@@ -324,6 +325,13 @@ function wireHome() {
     history.replaceState(null, '', query ? '#/s/' + encodeURIComponent(query) : '#/');
   });
   q.addEventListener('keydown', e => { if (e.key === 'Enter') q.blur(); });
+  document.getElementById('body').addEventListener('click', ev => {
+    const b = ev.target.closest('.eh'); if (!b) return;
+    const s = b.closest('.era'), open = s.dataset.open === '0';
+    if (open) s.removeAttribute('data-open'); else s.dataset.open = '0';
+    b.setAttribute('aria-expanded', String(open));
+    const m = store.get('eras', {}); m[s.dataset.era] = open; store.set('eras', m);
+  });
   box.querySelector('.clr').onclick = () => { query = ''; q.value = ''; q.dispatchEvent(new Event('input')); q.focus(); };
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
     filter = b.dataset.f;
