@@ -137,7 +137,7 @@ function homeBody() {
     if (!cs.length) return '';
     k++;
     const nt = cs.filter(c => c.testament === 'nt').length > cs.length / 2 ? 'العهد الجديد' : 'العهد القديم';
-    return `<section class="era tn" style="--h:${hue(e.id)}"><header class="eh"><span class="no">${ar(k)}</span><div><small>${nt} · ${ar(cs.length)} ${cs.length > 10 ? 'شخصية' : cs.length > 2 ? 'شخصيات' : 'شخصيتان'}</small><h2>${esc(e.title)}</h2>${e.intro ? `<p>${esc(e.intro)}</p>` : ''}</div></header><div class="grid">${cs.map(c => card(c)).join('')}</div></section>`;
+    return `<section class="era tn" style="--h:${hue(e.id)}"><header class="eh"><span class="no">${ar(k)}</span><div><small>${nt} &nbsp;|&nbsp; ${ar(cs.length)} ${cs.length > 10 ? 'شخصية' : cs.length > 2 ? 'شخصيات' : 'شخصيتان'}</small><h2>${esc(e.title)}</h2>${e.intro ? `<p>${esc(e.intro)}</p>` : ''}</div></header><div class="grid">${cs.map(c => card(c)).join('')}</div></section>`;
   }).join('');
 }
 function filtersHtml() {
