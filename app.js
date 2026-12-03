@@ -75,13 +75,18 @@ function splitRefs(text) {
   return parts;
 }
 function stripRefs(t) { return splitRefs(t).map(p => p.r ? '' : p.t).join(''); }
-let REFS = [];
+let REFS = [], VERSES = [];
 function cite(text) {
   return splitRefs(text).map(p => {
     if (!p.r) return esc(p.t);
-    const g = p.r;
+    const g = p.r, pr = parseRef(g);
+    if (pr) {                       /* شاهد كتابي: يبقى داخل النص ولا يُرقّم */
+      VERSES.push({t: g, p: pr});
+      const v = VERSES.length - 1;
+      return ` <button class="rv" data-v="${v}" aria-label="النص الكتابي: ${esc(g)}">(${esc(g)})</button>`;
+    }
     let i = REFS.findIndex(r => r.t === g);
-    if (i < 0) { REFS.push({t: g, p: parseRef(g)}); i = REFS.length - 1; }
+    if (i < 0) { REFS.push({t: g, p: null}); i = REFS.length - 1; }
     const n = ar(i + 1);
     return `<sup class="rn" id="rn${i + 1}"><button class="rb" data-r="${i}" aria-label="المرجع ${n}: ${esc(g)}">${n}</button></sup>`;
   }).join('');
@@ -93,8 +98,8 @@ function refList() {
     return `<li id="rf${i + 1}" data-n="${ar(i + 1)}">${r.p ? `<button class="rb rl-b" data-r="${i}">${lab}</button>` : `<span>${lab}</span>`}</li>`;
   }).join('')}</ol></section>`;
 }
-async function openRef(i) {
-  const r = REFS[i]; if (!r || !r.p) return;
+async function openPassage(r) {
+  if (!r || !r.p) return;
   document.getElementById('rpop')?.remove();
   const o = document.createElement('div'); o.id = 'rpop'; o.className = 'rpop';
   o.innerHTML = `<div class="rbox" role="dialog" aria-modal="true" aria-label="${esc(r.t)}" tabindex="-1"><div class="rhd"><b>${esc(r.t)}</b><button class="rx" aria-label="إغلاق">×</button></div><div class="rbd"><p class="rld">جارٍ التحميل…</p></div></div>`;
@@ -125,8 +130,10 @@ async function openRef(i) {
   }
   body.innerHTML = html + '<p class="rsrc">ترجمة فان دايك</p>';
 }
+const openRef = i => openPassage(REFS[i]);
+const openVerse = v => openPassage(VERSES[v]);
 setTimeout(() => { if (navigator.connection && navigator.connection.saveData) return; (async () => { for (let b = 1; b <= 66; b++) { await bookData(b); await new Promise(r => setTimeout(r, 400)); } })(); }, 8000);
-document.addEventListener('click', e => { const b = e.target.closest('.rb'); if (b) { e.preventDefault(); openRef(+b.dataset.r); } });
+document.addEventListener('click', e => { const b = e.target.closest('.rb'); if (b) { e.preventDefault(); openRef(+b.dataset.r); return; } const v = e.target.closest('.rv'); if (v) { e.preventDefault(); openVerse(+v.dataset.v); } });
 
 function applyPrefs() {
   const r = document.documentElement;
@@ -289,7 +296,7 @@ function renderChar(id) {
   const e = ERA[c.era] || {}, list = DATA.characters.filter(x => x.era === c.era), i = list.indexOf(c);
   const prev = list[i - 1] || DATA.characters[c.n - 1], next = list[i + 1] || DATA.characters[c.n + 1];
   const rel = (c.related || []).map(r => BY[r]).filter(Boolean);
-  REFS = [];
+  REFS = []; VERSES = [];
   const fx = f => /المراجع/.test(f[0]) ? esc(f[1]) : cite(f[1]);
   const facts = (c.facts || []).map(f => `<div class="fact"><div class="l">${esc(f[0])}</div><div class="v">${fx(f)}</div></div>`).join('');
   const extraF = () => (c.sections || []).map(s => `<section class="sec"><h2>${esc(s.title)}</h2>${(s.paras || []).map(p => `<p>${cite(p)}</p>`).join('')}${s.items ? `<ul>${s.items.map(x => `<li>${cite(x)}</li>`).join('')}</ul>` : ''}</section>`).join('');

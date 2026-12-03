@@ -136,6 +136,8 @@ sup.rn .rb:focus-visible,.rl-b:focus-visible{outline:2px solid var(--e2);outline
 .rl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .rl li{position:relative;padding:8px 38px 8px 0;font-size:calc(16px*var(--z));line-height:1.9;border-bottom:1px solid var(--line)}
 .rl li::before{content:attr(data-n);position:absolute;right:0;top:9px;width:28px;text-align:center;font-family:var(--head);font-weight:700;color:var(--et)}
+.rv{font:inherit;color:var(--et);background:none;border:0;padding:2px 1px;margin:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+.rv:focus-visible{outline:2px solid var(--e2);outline-offset:2px;border-radius:4px}
 .rl-b{text-align:start;font-size:inherit;text-decoration:underline;text-underline-offset:3px;padding:2px 0;min-height:32px}
 .rpop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
 .rbox{background:var(--bg);color:var(--ink);width:100%;max-width:640px;max-height:80vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;outline:0;box-shadow:0 -8px 30px rgba(0,0,0,.3)}
