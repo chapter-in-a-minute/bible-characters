@@ -1,7 +1,7 @@
 // Service worker: يخزّن التطبيق كله عند أول فتح ليعمل بدون إنترنت.
-const BUILD = 'p3fda61ef69c';
+const BUILD = 'p5407a79ad43';
 const CACHE = 'bcx-' + BUILD;
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'data/characters.json', 'data/portraits.json', 'img/c001.jpg', 'fonts/naskh.woff', 'fonts/kufi.woff', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-48.png', 'img/c005.jpg', 'img/c007.jpg', 'img/c016.jpg', 'img/c024.jpg', 'img/c025.jpg', 'img/c030.jpg', 'img/c032.jpg', 'img/c035.jpg', 'img/c036.jpg', 'img/c037.jpg', 'img/c039.jpg', 'img/c042.jpg', 'img/c045.jpg', 'img/c051.jpg', 'img/c081.jpg', 'img/c093.jpg', 'img/c097.jpg', 'img/c098.jpg', 'img/c104.jpg', 'img/c111.jpg', 'img/c119.jpg', 'img/c128.jpg', 'img/c008.jpg', 'img/c013.jpg', 'img/c040.jpg', 'img/c055.jpg', 'img/c071.jpg'];
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'data/characters.json', 'data/portraits.json', 'img/c001.jpg', 'fonts/naskh.woff', 'fonts/kufi.woff', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-48.png', 'img/c005.jpg', 'img/c007.jpg', 'img/c016.jpg', 'img/c024.jpg', 'img/c025.jpg', 'img/c030.jpg', 'img/c032.jpg', 'img/c035.jpg', 'img/c036.jpg', 'img/c037.jpg', 'img/c039.jpg', 'img/c042.jpg', 'img/c045.jpg', 'img/c051.jpg', 'img/c081.jpg', 'img/c093.jpg', 'img/c097.jpg', 'img/c098.jpg', 'img/c104.jpg', 'img/c111.jpg', 'img/c119.jpg', 'img/c128.jpg', 'img/c008.jpg', 'img/c013.jpg', 'img/c040.jpg', 'img/c055.jpg', 'img/c071.jpg', 'img/c152.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))));
 });
