@@ -102,3 +102,4 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .bar button.x{background:rgba(255,255,255,.15);color:#fff;min-width:40px;padding:0}
 @media print{.top,.acts,.pn,.bar,.back{display:none}body{background:#fff}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:359px){.logo{font-size:14px}.tbtn{min-width:38px}}
