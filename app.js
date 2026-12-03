@@ -251,7 +251,7 @@ function snippet(c, toks) {
 function header(withSearch) {
   return `<header class="top"><div class="wrap">
   <div class="row">
-    <button class="logo" data-go="#/" aria-label="الرئيسية">شخصيات الكتاب المقدس</button>
+    <button class="logo" data-go="#/" aria-label="الرئيسية">شخصيات الكتاب</button>
     <button class="tbtn" data-z="-1" aria-label="تصغير الخط">أ−</button>
     <button class="tbtn" data-z="1" aria-label="تكبير الخط">أ+</button>
     <button class="tbtn" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'}</button>
@@ -305,7 +305,7 @@ function filtersHtml() {
 function renderHome(keepFocus) {
   const n = DATA.characters.length;
   $app.innerHTML = header(true) + `<div class="view"><section class="hero"><div class="wrap">
-  <p class="kick">دليل الكتاب المقدس</p><h1>شخصيات الكتاب المقدس</h1>
+  <p class="kick">دليل الكتاب المقدس</p><h1>شخصيات الكتاب</h1>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. ابحث في الكل فورًا، وتنقّل بين الشخصيات المرتبطة.</p>
   <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span><span class="pill ok" id="offl" ${swReady ? '' : 'hidden'}>جاهز بدون إنترنت</span></div></div></section><main class="wrap">
   ${filtersHtml()}<div id="body">${homeBody()}</div>
@@ -361,7 +361,7 @@ function renderChar(id) {
   wireCommon();
   document.getElementById('fv').onclick = () => { fav.has(id) ? fav.delete(id) : fav.add(id); store.set('fav', [...fav]); renderChar(id); };
   document.getElementById('rd').onclick = () => { read.has(id) ? read.delete(id) : read.add(id); store.set('read', [...read]); renderChar(id); };
-  const sh = document.getElementById('sh'); if (sh) sh.onclick = () => navigator.share({title: c.name, text: c.name + ' | شخصيات الكتاب المقدس', url: location.href.split('#')[0] + '#/c/' + id}).catch(() => {});
+  const sh = document.getElementById('sh'); if (sh) sh.onclick = () => navigator.share({title: c.name, text: c.name + ' | شخصيات الكتاب', url: location.href.split('#')[0] + '#/c/' + id}).catch(() => {});
   window.scrollTo(0, 0);
 }
 function wireCommon() {
