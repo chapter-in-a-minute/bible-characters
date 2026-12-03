@@ -254,6 +254,7 @@ function snippet(c, toks) {
 function header(withSearch) {
   return `<header class="top"><div class="wrap">
   <div class="row">
+    <a class="tbtn hub" href="/" aria-label="كل التطبيقات" style="text-decoration:none">المدخل</a>
     <button class="logo" data-go="#/" aria-label="الرئيسية">شخصيات الكتاب</button>
     <button class="tbtn" data-z="-1" aria-label="تصغير الخط">أ−</button>
     <button class="tbtn" data-z="1" aria-label="تكبير الخط">أ+</button>
