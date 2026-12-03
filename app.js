@@ -92,7 +92,10 @@ function buildNames() {
     if (!form.has(k)) form.set(k, t);
   };
   for (const c of DATA.characters) { add(c.name, c.id); (c.aliases || []).forEach(a => add(a, c.id)); }
-  const keys = [...form.keys()].filter(k => idOf.get(k)).sort((a, b) => form.get(b).length - form.get(a).length);
+  const names = DATA.characters.map(c => norm(c.name));
+  const keys = [...form.keys()].filter(k => idOf.get(k))
+    .filter(k => k.includes(' ') || names.filter(n => n.startsWith(k)).length <= 1)
+    .sort((a, b) => form.get(b).length - form.get(a).length);
   NAME_IDS = new Map(keys.map(k => [k, idOf.get(k)]));
   if (!keys.length) { NAME_RE = null; return; }
   try { NAME_RE = new RegExp('(^|[^\\u0621-\\u064A])((?:' + keys.map(k => tokRe(form.get(k))).join('|') + '))(?![\\u0621-\\u064A])', 'g'); } catch (_) { NAME_RE = null; }
