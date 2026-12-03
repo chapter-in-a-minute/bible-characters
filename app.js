@@ -5,7 +5,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('bcx.' + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
   set(k, v) { try { localStorage.setItem('bcx.' + k, JSON.stringify(v)); } catch (_) {} }
 };
-let DATA = null, BY = {}, ERA = {}, DOCS = [];
+let PORT = {}, DATA = null, BY = {}, ERA = {}, DOCS = [];
 let fav = new Set(store.get('fav', [])), read = new Set(store.get('read', []));
 let zoom = store.get('zoom', 1), theme = store.get('theme', 'auto');
 let filter = 'all', query = '', swReady = false;
@@ -184,11 +184,12 @@ const ES = {'498e72':[168,'rings'],'8788a8':[156,'rings'],'cac1a9':[38,'dunes'],
 const hue = id => (ES[id] ? ES[id][0] : 205);
 const motif = id => (ES[id] ? ES[id][1] : 'dots');
 const initial = n => { const s = String(n).replace(/^ال/, '').replace(/^[^\u0621-\u064A]+/, ''); return s ? s[0] : '؟'; };
-const av = c => `<span class="av" aria-hidden="true">${esc(initial(c.name))}</span>`;
+const av = c => PORT[c.id] ? `<span class="av pic" aria-hidden="true"><img src="${PORT[c.id].f}" alt="" loading="lazy"></span>` : `<span class="av" aria-hidden="true">${esc(initial(c.name))}</span>`;
 
 async function load() {
   const r = await fetch('data/characters.json');
   DATA = await r.json();
+  try { PORT = await (await fetch('data/portraits.json')).json(); } catch (_) { PORT = {}; }
   DATA.characters.forEach((c, i) => { c.n = i; BY[c.id] = c; });
   DATA.eras.forEach(e => ERA[e.id] = e);
   DOCS = DATA.characters.map(c => ({
@@ -390,7 +391,7 @@ function renderChar(id) {
   const extraF = () => (c.sections || []).map(s => sec('x-' + s.title, esc(s.title), (s.paras || []).map(p => `<p>${cite(p)}</p>`).join('') + (s.items ? `<ul>${s.items.map(x => `<li>${cite(x)}</li>`).join('')}</ul>` : ''))).join('');
   $app.innerHTML = header(false) + `<div class="prog" id="prog" aria-hidden="true"></div><main class="wrap tn view" style="--h:${hue(c.era)}"><div class="col">
   <a class="back" href="#/">→ كل الشخصيات</a>
-  <div class="ch-hero"><span class="big" aria-hidden="true">${esc(initial(c.name))}</span><div class="era-tag">${c.testament === 'nt' ? 'العهد الجديد' : 'العهد القديم'}${e.title ? ' · ' + esc(e.title) : ''}</div><h1>${esc(c.name)}</h1><span class="scr">${esc(c.books)}</span></div>
+  <div class="ch-hero"><span class="big" aria-hidden="true">${esc(initial(c.name))}</span><div class="era-tag">${c.testament === 'nt' ? 'العهد الجديد' : 'العهد القديم'}${e.title ? ' · ' + esc(e.title) : ''}</div>${PORT[c.id] ? `<div class="nmrow"><img class="pt" src="${PORT[c.id].f}" alt="${esc(c.name)}"><h1>${esc(c.name)}</h1></div>` : `<h1>${esc(c.name)}</h1>`}<span class="scr">${esc(c.books)}</span>${PORT[c.id] ? `<a class="cr" href="${PORT[c.id].u}" target="_blank" rel="noopener">${esc(PORT[c.id].a)}، ${esc(PORT[c.id].w)}</a>` : ''}</div>
   <div class="acts"><button class="act" id="fv" aria-pressed="${fav.has(c.id)}">${fav.has(c.id) ? '★ في المفضلة' : '☆ مفضلة'}</button>
   <button class="act" id="rd" aria-pressed="${read.has(c.id)}">${read.has(c.id) ? '✓ قرأتها' : 'علّم كمقروءة'}</button>
   ${navigator.share ? '<button class="act" id="sh">مشاركة</button>' : ''}</div>
