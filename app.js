@@ -180,7 +180,9 @@ function applyPrefs() {
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0a2530' : '#0e3440';
 }
 const HUES = [[/فجر|البدايات/, 168], [/الآباء|إبراهيم|يعقوب/, 38], [/القضاة|الخروج|الدخول|البرية/, 14], [/ملوك|داود|صموئيل|المملكة/, 272], [/السبي|الرجوع/, 332], [/الأنبياء/, 214], [/نساء/, 346], [/أيوب/, 190], [/القانونية/, 84], [/البشارة|المسيح|الميلاد/, 352], [/الرسل|الكنيسة|العهد الجديد/, 24]];
-const hue = id => { const t = (ERA[id] || {}).title || ''; for (const [re, h] of HUES) if (re.test(t)) return h; return 205; };
+const ES = {'498e72':[168,'rings'],'8788a8':[156,'rings'],'cac1a9':[38,'dunes'],'663774':[30,'dunes'],'17e59c':[46,'dunes'],'4ccee7':[14,'waves'],'8d2046':[22,'waves'],'b52021':[6,'waves'],'98c09c':[64,'grid'],'4312de':[74,'grid'],'4ab37b':[86,'grid'],'637ccb':[272,'zigzag'],'a1e7d6':[262,'zigzag'],'ced35f':[282,'zigzag'],'28c3fd':[292,'zigzag'],'f12012':[252,'zigzag'],'019465':[214,'lines'],'7ec325':[226,'lines'],'1b2b5b':[332,'dots'],'de82ad':[322,'dots'],'390cd0':[310,'dots'],'82ac5c':[346,'dots'],'e5ed53':[190,'lines'],'dee01f':[100,'rings'],'5b3bb0':[352,'diamond'],'be3ba3':[358,'diamond'],'be5025':[2,'diamond'],'bf26a5':[24,'diamond'],'058420':[36,'diamond'],'c66bb3':[16,'diamond']};
+const hue = id => (ES[id] ? ES[id][0] : 205);
+const motif = id => (ES[id] ? ES[id][1] : 'dots');
 const initial = n => { const s = String(n).replace(/^ال/, '').replace(/^[^\u0621-\u064A]+/, ''); return s ? s[0] : '؟'; };
 const av = c => `<span class="av" aria-hidden="true">${esc(initial(c.name))}</span>`;
 
@@ -295,7 +297,7 @@ function homeBody() {
     if (!cs.length) return '';
     k++;
     const nt = cs.filter(c => c.testament === 'nt').length > cs.length / 2 ? 'العهد الجديد' : 'العهد القديم';
-    return `<section class="era tn" style="--h:${hue(e.id)}"><header class="eh"><span class="no">${ar(k)}</span><div><small>${nt} &nbsp;|&nbsp; ${ar(cs.length)} ${cs.length > 10 ? 'شخصية' : cs.length > 2 ? 'شخصيات' : 'شخصيتان'}</small><h2>${esc(e.title)}</h2>${e.intro ? `<p>${esc(e.intro)}</p>` : ''}</div></header><div class="grid">${cs.map(c => card(c)).join('')}</div></section>`;
+    return `<section class="era tn mo mo-${motif(e.id)}" style="--h:${hue(e.id)}"><header class="eh"><span class="no">${ar(k)}</span><div><small>${nt} &nbsp;|&nbsp; ${ar(cs.length)} ${cs.length > 10 ? 'شخصية' : cs.length > 2 ? 'شخصيات' : 'شخصيتان'}</small><h2>${esc(e.title)}</h2>${e.intro ? `<p>${esc(e.intro)}</p>` : ''}</div></header><div class="grid">${cs.map(c => card(c)).join('')}</div></section>`;
   }).join('');
 }
 function filtersHtml() {
@@ -303,6 +305,7 @@ function filtersHtml() {
   return `<div class="filters" role="group" aria-label="تصفية">${f.map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join('')}</div>`;
 }
 function renderHome(keepFocus) {
+  document.body.className = ''; window.onscroll = null;
   const n = DATA.characters.length;
   $app.innerHTML = header(true) + `<div class="view"><section class="hero"><div class="wrap">
   <p class="kick">دليل الكتاب المقدس</p><h1>شخصيات الكتاب</h1>
@@ -341,7 +344,18 @@ function renderChar(id) {
   const facts = (c.facts || []).map(f => `<div class="fact ${FIELD[f[0]] || 'f-other'}"><button class="fl" aria-expanded="true"><span>${esc(f[0])}</span><i class="chev" aria-hidden="true"></i></button><div class="v">${fx(f)}</div></div>`).join('')
     + (c.books ? `<div class="fact f-books"><button class="fl" aria-expanded="true"><span>الأسفار</span><i class="chev" aria-hidden="true"></i></button><div class="v">${esc(c.books)}</div></div>` : '');
   const secOpen = store.get('secs', {});
-  const sec = (key, title, inner) => `<section class="sec" data-sec="${esc(key)}"${secOpen[key] === false ? ' data-open="0"' : ''}><h2><button class="sech" aria-expanded="${secOpen[key] === false ? 'false' : 'true'}"><span>${title}</span><i class="chev" aria-hidden="true"></i></button></h2><div class="secb">${inner}</div></section>`;
+  const mins = t => { const w = stripRefs(t).split(/\s+/).filter(Boolean).length; return Math.max(1, Math.round(w / 170)); };
+  const paras = c.paras || [], evs = c.events || [], weave = Array.isArray(c.weave) ? c.weave : [];
+  const LBL = new Set(evs); 
+  const split = (p, i) => { const k = p.indexOf(':'); const h = k > 0 && k <= 24 ? p.slice(0, k).trim() : ''; return h ? [h, p.slice(k + 1).trim()] : ['', p]; };
+  const mv = (p, i, mode) => { const [h, b] = split(p, i); const to = mode === 's' ? 'w' : 's';
+    const jump = weave.length ? `<button class="jmp" data-jump="${to}${i}" aria-label="${mode === 's' ? 'اقرأ هذا المقطع مع التأمل' : 'ارجع إلى هذا المقطع في القصة وحدها'}">${mode === 's' ? 'مع التأمل ↓' : '↑ القصة وحدها'}</button>` : '';
+    return `<article class="mv" id="${mode}${i}"><header class="mh"><span class="mn">${ar(i + 1)}</span>${h ? `<h3>${esc(h)}</h3>` : ''}${jump}</header><p>${cite(b)}</p></article>`; };
+  const refl = (w, i) => `<aside class="rf" id="r${i}"><span class="rt">تأمل</span><p>${cite(w.text)}</p></aside>`;
+  const storyHtml = () => paras.map((p, i) => mv(p, i, 's')).join('');
+  const weaveHtml = () => paras.map((p, i) => mv(p, i, 'w') + weave.filter(w => w.after === i).map(w => refl(w, weave.indexOf(w))).join('')).join('');
+  const nMv = paras.length, tStory = paras.reduce((n, p) => n + mins(p), 0);
+  const sec = (key, title, inner, info) => `<section class="sec" id="s-${esc(key)}" data-sec="${esc(key)}"${secOpen[key] === false ? ' data-open="0"' : ''}><h2><button class="sech" aria-expanded="${secOpen[key] === false ? 'false' : 'true'}"><span class="st">${title}</span>${info ? `<small class="si">${info}</small>` : ''}<i class="chev" aria-hidden="true"></i></button></h2><div class="secb">${inner}</div></section>`;
   const extraF = () => (c.sections || []).map(s => sec('x-' + s.title, esc(s.title), (s.paras || []).map(p => `<p>${cite(p)}</p>`).join('') + (s.items ? `<ul>${s.items.map(x => `<li>${cite(x)}</li>`).join('')}</ul>` : ''))).join('');
   $app.innerHTML = header(false) + `<div class="prog" id="prog" aria-hidden="true"></div><main class="wrap tn view" style="--h:${hue(c.era)}"><div class="col">
   <a class="back" href="#/">→ كل الشخصيات</a>
@@ -349,10 +363,12 @@ function renderChar(id) {
   <div class="acts"><button class="act" id="fv" aria-pressed="${fav.has(c.id)}">${fav.has(c.id) ? '★ في المفضلة' : '☆ مفضلة'}</button>
   <button class="act" id="rd" aria-pressed="${read.has(c.id)}">${read.has(c.id) ? '✓ قرأتها' : 'علّم كمقروءة'}</button>
   ${navigator.share ? '<button class="act" id="sh">مشاركة</button>' : ''}</div>
-  ${facts ? sec('facts', 'بطاقة التعريف', `<div class="facts">${facts}</div>`) : ''}
-  ${(c.paras || []).length ? sec('story', 'القصة', `<div class="story">${c.paras.map(p => `<p>${cite(p)}</p>`).join('')}</div>`) : ''}
-  ${(c.events || []).length ? sec('events', 'أهم الأحداث', `<ol class="tl">${c.events.map((x, k) => `<li data-n="${ar(k + 1)}">${cite(x)}</li>`).join('')}</ol>`) : ''}
-  ${c.lesson ? sec('lesson', 'الدرس والتطبيق', `<div class="lesson">${cite(c.lesson)}</div>`) : ''}
+  <nav class="tabs" id="tabs" aria-label="أقسام الصفحة"></nav>
+  ${facts ? sec('facts', 'بطاقة التعريف', `<div class="facts">${facts}</div>`, esc((c.facts || []).map(f => f[0]).join(' · '))) : ''}
+  ${paras.length ? sec('story', 'القصة', `<div class="story">${storyHtml()}</div>`, `${ar(nMv)} مقاطع · نحو ${ar(tStory)} دقيقة قراءة · نص السيرة وحده`) : ''}
+  ${paras.length && weave.length ? sec('weave', 'القصة مع التأمل', `<div class="story weave">${weaveHtml()}</div>`, `${ar(weave.length)} تأملات بين المقاطع · نحو ${ar(tStory + weave.reduce((n, w) => n + mins(w.text), 0))} دقيقة · السيرة ثم التأمل عند موضعه`) : ''}
+  ${(c.events || []).length ? sec('events', 'أهم الأحداث', `<ol class="tl">${c.events.map((x, k) => `<li data-n="${ar(k + 1)}">${cite(x)}</li>`).join('')}</ol>`, `${ar(c.events.length)} أحداث: من «${esc(stripRefs(c.events[0]))}» إلى «${esc(stripRefs(c.events[c.events.length - 1]))}»`) : ''}
+  ${c.lesson ? sec('lesson', 'الدرس والتطبيق', `<div class="lesson">${cite(c.lesson)}</div>`, `خلاصة السيرة في فقرة واحدة · نحو ${ar(mins(c.lesson))} دقيقة`) : ''}
   ${extraF()}
   ${REFS.length ? sec('refs', 'المراجع', refList()) : ''}
   ${rel.length ? sec('related', 'شخصيات مرتبطة', `<div class="rel">${rel.map(r => `<a href="#/c/${r.id}">${av(r)}${esc(r.name)}</a>`).join('')}</div>`) : ''}
@@ -363,6 +379,27 @@ function renderChar(id) {
   document.getElementById('rd').onclick = () => { read.has(id) ? read.delete(id) : read.add(id); store.set('read', [...read]); renderChar(id); };
   const sh = document.getElementById('sh'); if (sh) sh.onclick = () => navigator.share({title: c.name, text: c.name + ' | شخصيات الكتاب', url: location.href.split('#')[0] + '#/c/' + id}).catch(() => {});
   window.scrollTo(0, 0);
+  /* لون العصر وخلفيته على الصفحة كلها */
+  document.documentElement.style.setProperty('--top', (document.querySelector('.top').offsetHeight - 1) + 'px'); document.body.className = 'mo mo-' + motif(c.era); document.body.style.setProperty('--h', hue(c.era));
+  /* شريط الأقسام: ثابت، يبيّن القسم الحالي، ويفتح القسم المطوي */
+  const tabsEl = document.getElementById('tabs');
+  const secs = [...document.querySelectorAll('.sec[data-sec]')].filter(s => !['refs', 'related'].includes(s.dataset.sec) && !s.dataset.sec.startsWith('x-'));
+  const TT = {facts: 'التعريف', story: 'القصة', weave: 'القصة مع التأمل', events: 'الأحداث', lesson: 'الدرس'};
+  tabsEl.innerHTML = secs.map(s => `<button class="tab" data-t="${s.dataset.sec}" aria-current="false">${TT[s.dataset.sec] || s.querySelector('.st').textContent}</button>`).join('');
+  const openSec = s => { if (s.getAttribute('data-open') === '0') { s.setAttribute('data-open', '1'); s.querySelector('.sech').setAttribute('aria-expanded', 'true'); const st = store.get('secs', {}); st[s.dataset.sec] = true; store.set('secs', st); } };
+  const topPad = () => (document.querySelector('.top').offsetHeight || 64) + tabsEl.offsetHeight + 8;
+  const goto = (el, smooth) => { const y = el.getBoundingClientRect().top + scrollY - topPad(); scrollTo({top: y, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); };
+  tabsEl.querySelectorAll('.tab').forEach(b => b.onclick = () => { const s = document.getElementById('s-' + b.dataset.t); openSec(s); goto(s); });
+  document.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => {
+    const t = document.getElementById(b.dataset.jump); if (!t) return; openSec(t.closest('.sec')); goto(t);
+    t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit');
+  });
+  let ticking = false;
+  const spy = () => { ticking = false; let cur = secs[0]; const line = topPad() + 24;
+    for (const s of secs) if (s.getBoundingClientRect().top <= line) cur = s;
+    tabsEl.querySelectorAll('.tab').forEach(b => { const on = cur && b.dataset.t === cur.dataset.sec; b.setAttribute('aria-current', on ? 'true' : 'false'); if (on) { const r = b.getBoundingClientRect(), p = tabsEl.getBoundingClientRect(); if (r.left < p.left || r.right > p.right) tabsEl.scrollTo({left: tabsEl.scrollLeft + (r.left + r.right) / 2 - (p.left + p.right) / 2, behavior: 'auto'}); } }); };
+  window.onscroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } };
+  spy();
 }
 function wireCommon() {
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { query = ''; location.hash = b.dataset.go; if (location.hash === b.dataset.go || b.dataset.go === '#/') route(); });
