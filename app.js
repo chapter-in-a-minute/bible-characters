@@ -360,7 +360,8 @@ function renderChar(id) {
   const sg = (x, i, j, text) => `<span class="sg" data-sg="${i}.${j}">${cite(text)}</span>`;
   const hasS = i => parts ? parts[i].some(x => x.k === 's') : true;
   const mvIdx = paras.map((p, i) => i).filter(hasS);
-  const jumpBtn = (mode, i) => parts ? `<button class="jmp" data-jump="${mode === 's' ? 'w' : 's'}${i}" aria-label="${mode === 's' ? 'اقرأ هذا المقطع مع التأمل' : 'ارجع إلى هذا المقطع في القصة وحدها'}">${mode === 's' ? 'مع التأمل ↓' : '↑ القصة وحدها'}</button>` : '';
+  const wIdx = parts ? paras.map((p, i) => i).filter(i => parts[i].some(x => x.to === undefined)) : mvIdx;
+  const jumpBtn = (mode, i) => parts && hasS(i) ? `<button class="jmp" data-jump="${mode === 's' ? 'w' : 's'}${i}" aria-label="${mode === 's' ? 'اقرأ هذا المقطع مع التأمل' : 'ارجع إلى هذا المقطع في القصة وحدها'}">${mode === 's' ? 'مع التأمل ↓' : '↑ القصة وحدها'}</button>` : '';
   const mvHead = (i, h, mode) => `<header class="mh"><span class="mn">${ar(i + 1)}</span>${h ? `<h3>${esc(h)}</h3>` : ''}${jumpBtn(mode, i)}</header>`;
   const sBody = (i, segs) => { let h = ''; const html = segs.map(([x, j], n) => { let t = clean(x.t); if (n === 0 && j === 0) { const [hh, b] = lab(t); h = hh; t = b; } return sg(x, i, j, t); }).join(' '); return [h, html]; };
   const mvStory = (i, mode) => {
@@ -371,16 +372,16 @@ function renderChar(id) {
   const rbox = (inner, who, id) => `<aside class="rf"${id ? ` id="${id}"` : ''}><span class="rt">تأمل${who ? ' · ' + esc(who) : ''}</span><p>${inner}</p></aside>`;
   let nRef = 0;
   const weaveMv = i => {
-    const segs = parts[i]; let out = `<article class="mv" id="w${i}">${mvHead(i, lab(clean(segs.find(x => x.k === 's').t))[0], 'w')}`; let first = true, run = [];
+    const segs = parts[i]; let out = `<article class="mv" id="w${i}">${mvHead(i, lab(clean(segs[0].t))[0], 'w')}`; let first = true, run = [];
     const flush = () => { if (!run.length) return; const k = run[0][0].k;
       if (k === 's') { const html = run.map(([x, j], n) => { let t = clean(x.t); if (first && n === 0) { t = lab(t)[1]; } return sg(x, i, j, t); }).join(' '); out += `<p>${html}</p>`; first = false; }
-      else { nRef++; out += rbox(run.map(([x, j]) => sg(x, i, j, clean(x.t))).join(' '), ''); }
+      else { nRef++; out += rbox(run.map(([x, j], n) => { let t = clean(x.t); if (first && n === 0 && j === 0) t = lab(t)[1]; return sg(x, i, j, t); }).join(' '), ''); first = false; }
       run = []; };
     segs.forEach((x, j) => { if (run.length && run[0][0].k !== x.k) flush(); run.push([x, j]); }); flush();
     out += '</article>';
     parts.forEach((pp, pi) => pp.forEach((x, j) => { if (x.k === 'r' && x.to === i) { nRef++; let t = clean(x.t); if (x.lab) t = lab(t)[1]; out += rbox(sg(x, pi, j, t), x.src); } }));
     return out; };
-  const weaveHtml = () => mvIdx.map(i => weaveMv(i)).join('');
+  const weaveHtml = () => wIdx.map(i => weaveMv(i)).join('');
   const nMv = mvIdx.length, tStory = mvIdx.reduce((n, i) => n + (parts ? mins(parts[i].filter(x => x.k === 's').map(x => x.t).join(' ')) : mins(paras[i])), 0);
   const sec = (key, title, inner, info) => `<section class="sec" id="s-${esc(key)}" data-sec="${esc(key)}"${secOpen[key] === false ? ' data-open="0"' : ''}><h2><button class="sech" aria-expanded="${secOpen[key] === false ? 'false' : 'true'}"><span class="st">${title}</span>${info ? `<small class="si">${info}</small>` : ''}<i class="chev" aria-hidden="true"></i></button></h2><div class="secb">${inner}</div></section>`;
   const extraF = () => (c.sections || []).map(s => sec('x-' + s.title, esc(s.title), (s.paras || []).map(p => `<p>${cite(p)}</p>`).join('') + (s.items ? `<ul>${s.items.map(x => `<li>${cite(x)}</li>`).join('')}</ul>` : ''))).join('');
