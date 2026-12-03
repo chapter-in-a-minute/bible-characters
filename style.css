@@ -206,3 +206,16 @@ sup.rn .rb{display:inline-block;font-weight:800;padding:0 6px;min-width:20px;tex
 sup.rn .rb:active{background:#d8ebef;transform:scale(.94)}
 :root[data-theme=dark] sup.rn .rb{background:#122a30;border-color:#234a53;color:#8fd3e2}
 :root[data-theme=dark] sup.rn .rb:active{background:#1b3a42}
+/* خلفية التطبيق: الصورة على بيج، خفيفة حتى يبقى الكلام مقروءًا */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:url(img/figure-bg.jpg) top center / cover no-repeat;opacity:.22}
+:root[data-theme=dark] body::before{opacity:.10;filter:brightness(.5) saturate(.75)}
+.hero{isolation:isolate}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url(img/figure-bg.jpg) 18% 14% / cover no-repeat;
+  opacity:.30;mix-blend-mode:luminosity;
+  -webkit-mask-image:linear-gradient(to left,rgba(0,0,0,.95) 0%,rgba(0,0,0,.45) 45%,transparent 72%);
+  mask-image:linear-gradient(to left,rgba(0,0,0,.95) 0%,rgba(0,0,0,.45) 45%,transparent 72%)}
+:root[data-theme=dark] .hero::after{opacity:.20}
+@media(min-width:760px){body::before{opacity:.30;background-position:center top}}
+@media(prefers-reduced-motion:no-preference){body::before{transition:opacity .3s}}
