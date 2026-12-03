@@ -381,7 +381,10 @@ function renderChar(id) {
     out += '</article>';
     parts.forEach((pp, pi) => pp.forEach((x, j) => { if (x.k === 'r' && x.to === i) { nRef++; let t = clean(x.t); if (x.lab) t = lab(t)[1]; out += rbox(sg(x, pi, j, t), x.src); } }));
     return out; };
-  const weaveHtml = () => wIdx.map(i => weaveMv(i)).join('');
+  const noteRbox = (inner, who) => rbox(inner, who).replace('>تأمل', '>ملاحظة');
+  const noteBox = () => { if (!parts) return ''; const ns = []; parts.forEach((pp, pi) => pp.forEach((x, j) => { if (x.k === 'r' && x.to === -1) ns.push([x, pi, j]); })); if (!ns.length) return ''; nRef++;
+    return `<article class="mv mnote" id="wnote"><header class="mh"><h3>ملاحظة عن المصدر</h3></header>${noteRbox(ns.map(([x, pi, j]) => { let t = clean(x.t); if (x.lab) t = lab(t)[1]; return sg(x, pi, j, t); }).join(' '), ns[0][0].src)}</article>`; };
+  const weaveHtml = () => wIdx.map(i => weaveMv(i)).join('') + noteBox();
   const nMv = mvIdx.length, tStory = mvIdx.reduce((n, i) => n + (parts ? mins(parts[i].filter(x => x.k === 's').map(x => x.t).join(' ')) : mins(paras[i])), 0);
   const sec = (key, title, inner, info) => `<section class="sec" id="s-${esc(key)}" data-sec="${esc(key)}"${secOpen[key] === false ? ' data-open="0"' : ''}><h2><button class="sech" aria-expanded="${secOpen[key] === false ? 'false' : 'true'}"><span class="st">${title}</span>${info ? `<small class="si">${info}</small>` : ''}<i class="chev" aria-hidden="true"></i></button></h2><div class="secb">${inner}</div></section>`;
   const extraF = () => (c.sections || []).map(s => sec('x-' + s.title, esc(s.title), (s.paras || []).map(p => `<p>${cite(p)}</p>`).join('') + (s.items ? `<ul>${s.items.map(x => `<li>${cite(x)}</li>`).join('')}</ul>` : ''))).join('');
