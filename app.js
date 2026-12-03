@@ -22,9 +22,10 @@ function applyPrefs() {
   r.dataset.theme = dark ? 'dark' : 'light';
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0a2530' : '#0e3440';
 }
-const hue = id => { const i = DATA.eras.findIndex(e => e.id === id); return ((i < 0 ? 0 : i) * 47 + 170) % 360; };
+const HUES = [[/فجر|البدايات/, 168], [/الآباء|إبراهيم|يعقوب/, 38], [/القضاة|الخروج|الدخول|البرية/, 14], [/ملوك|داود|صموئيل|المملكة/, 272], [/السبي|الرجوع/, 332], [/الأنبياء/, 214], [/نساء/, 346], [/أيوب/, 190], [/القانونية/, 84], [/البشارة|المسيح|الميلاد/, 352], [/الرسل|الكنيسة|العهد الجديد/, 24]];
+const hue = id => { const t = (ERA[id] || {}).title || ''; for (const [re, h] of HUES) if (re.test(t)) return h; return 205; };
 const initial = n => { const s = String(n).replace(/^ال/, '').replace(/^[^\u0621-\u064A]+/, ''); return s ? s[0] : '؟'; };
-const av = c => `<span class="av" style="--h:${hue(c.era)}" aria-hidden="true">${esc(initial(c.name))}</span>`;
+const av = c => `<span class="av" aria-hidden="true">${esc(initial(c.name))}</span>`;
 
 async function load() {
   const r = await fetch('data/characters.json');
@@ -105,13 +106,13 @@ function header(withSearch) {
 }
 function card(c, toks) {
   const sn = toks ? snippet(c, toks) : '';
-  return `<a class="card${read.has(c.id) ? ' read' : ''}" href="#/c/${c.id}">${fav.has(c.id) ? '<span class="mk" aria-label="مفضلة">★</span>' : ''}${av(c)}
+  return `<a class="card tn${read.has(c.id) ? ' read' : ''}" style="--h:${hue(c.era)}" href="#/c/${c.id}">${fav.has(c.id) ? '<span class="mk" aria-label="مفضلة">★</span>' : ''}${av(c)}
   <span class="nm">${toks ? hl(c.name, toks) : esc(c.name)}</span>
   <span class="bk">${toks ? hl(c.books, toks) : esc(c.books)}</span>${sn ? `<span class="snip">${hl(sn, toks)}</span>` : ''}</a>`;
 }
 function resultCard(c, toks) {
   const sn = snippet(c, toks);
-  return `<a class="card${read.has(c.id) ? ' read' : ''}" href="#/c/${c.id}">${av(c)}<span style="min-width:0"><span class="nm" style="display:block">${hl(c.name, toks)}</span>
+  return `<a class="card tn${read.has(c.id) ? ' read' : ''}" style="--h:${hue(c.era)}" href="#/c/${c.id}">${av(c)}<span style="min-width:0"><span class="nm" style="display:block">${hl(c.name, toks)}</span>
   <span class="bk" style="display:block">${hl(c.books, toks)}</span>${sn ? `<span class="snip" style="display:block;margin-top:4px">${hl(sn, toks)}</span>` : ''}</span></a>`;
 }
 function passes(c) {
@@ -130,10 +131,13 @@ function homeBody() {
   }
   const list = DATA.characters.filter(passes);
   if (!list.length) return `<div class="empty">${filter === 'fav' ? 'لم تضف أي شخصية إلى المفضلة بعد.<br>افتح شخصية واضغط «★ مفضلة».' : 'لا توجد شخصيات هنا.'}</div>`;
+  let k = 0;
   return DATA.eras.map(e => {
     const cs = list.filter(c => c.era === e.id);
     if (!cs.length) return '';
-    return `<section class="era" style="--eh:hsl(${hue(e.id)} 55% 45%)"><h2>${esc(e.title)} <span class="pill">${ar(cs.length)}</span></h2>${e.intro ? `<p class="intro">${esc(e.intro)}</p>` : ''}<div class="grid">${cs.map(c => card(c)).join('')}</div></section>`;
+    k++;
+    const nt = cs.filter(c => c.testament === 'nt').length > cs.length / 2 ? 'العهد الجديد' : 'العهد القديم';
+    return `<section class="era tn" style="--h:${hue(e.id)}"><header class="eh"><span class="no">${ar(k)}</span><div><small>${nt} · ${ar(cs.length)} ${cs.length > 10 ? 'شخصية' : cs.length > 2 ? 'شخصيات' : 'شخصيتان'}</small><h2>${esc(e.title)}</h2>${e.intro ? `<p>${esc(e.intro)}</p>` : ''}</div></header><div class="grid">${cs.map(c => card(c)).join('')}</div></section>`;
   }).join('');
 }
 function filtersHtml() {
@@ -142,12 +146,12 @@ function filtersHtml() {
 }
 function renderHome(keepFocus) {
   const n = DATA.characters.length;
-  $app.innerHTML = header(true) + `<main class="wrap">
-  <section class="hero"><h1>شخصيات الكتاب المقدس</h1>
+  $app.innerHTML = header(true) + `<div class="view"><section class="hero"><div class="wrap">
+  <p class="kick">دليل الكتاب المقدس</p><h1>شخصيات الكتاب المقدس</h1>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. ابحث في الكل فورًا، وتنقّل بين الشخصيات المرتبطة.</p>
-  <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span><span class="pill ok" id="offl" ${swReady ? '' : 'hidden'}>جاهز بدون إنترنت</span></div></section>
+  <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span><span class="pill ok" id="offl" ${swReady ? '' : 'hidden'}>جاهز بدون إنترنت</span></div></div></section><main class="wrap">
   ${filtersHtml()}<div id="body">${homeBody()}</div>
-  <p class="foot">يكبر الدليل مع استمرار البحث، وتُضاف الشخصيات الجديدة تلقائيًا عند التحديث.</p></main>`;
+  <p class="foot">يكبر الدليل مع استمرار البحث، وتُضاف الشخصيات الجديدة تلقائيًا عند التحديث.</p></main></div>`;
   wireCommon(); wireHome();
   if (keepFocus) { const q = document.getElementById('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 }
@@ -174,13 +178,12 @@ function renderChar(id) {
   const rel = (c.related || []).map(r => BY[r]).filter(Boolean);
   const facts = (c.facts || []).map(f => `<div class="fact"><div class="l">${esc(f[0])}</div><div class="v">${esc(f[1])}</div></div>`).join('');
   const extra = (c.sections || []).map(s => `<section class="sec"><h2>${esc(s.title)}</h2>${(s.paras || []).map(p => `<p>${esc(p)}</p>`).join('')}${s.items ? `<ul>${s.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</section>`).join('');
-  $app.innerHTML = header(false) + `<main class="wrap">
+  $app.innerHTML = header(false) + `<main class="wrap tn view" style="--h:${hue(c.era)}"><div class="col">
   <a class="back" href="#/">→ كل الشخصيات</a>
-  <div class="ch-hero">${av(c)}<div><h1>${esc(c.name)}</h1><div class="era-tag">${c.testament === 'nt' ? 'العهد الجديد' : 'العهد القديم'}${e.title ? ' · ' + esc(e.title) : ''}</div></div></div>
+  <div class="ch-hero"><span class="big" aria-hidden="true">${esc(initial(c.name))}</span><div class="era-tag">${c.testament === 'nt' ? 'العهد الجديد' : 'العهد القديم'}${e.title ? ' · ' + esc(e.title) : ''}</div><h1>${esc(c.name)}</h1><span class="scr">${esc(c.books)}</span></div>
   <div class="acts"><button class="act" id="fv" aria-pressed="${fav.has(c.id)}">${fav.has(c.id) ? '★ في المفضلة' : '☆ مفضلة'}</button>
   <button class="act" id="rd" aria-pressed="${read.has(c.id)}">${read.has(c.id) ? '✓ قرأتها' : 'علّم كمقروءة'}</button>
   ${navigator.share ? '<button class="act" id="sh">مشاركة</button>' : ''}</div>
-  <section class="sec"><h2>الأسفار</h2><div class="fact"><div class="v">${esc(c.books)}</div></div></section>
   ${facts ? `<section class="sec"><h2>بطاقة التعريف</h2><div class="facts">${facts}</div></section>` : ''}
   ${(c.paras || []).length ? `<section class="sec"><h2>القصة</h2><div class="story">${c.paras.map(p => `<p>${esc(p)}</p>`).join('')}</div></section>` : ''}
   ${(c.events || []).length ? `<section class="sec"><h2>أهم الأحداث</h2><ol class="tl">${c.events.map((x, k) => `<li data-n="${ar(k + 1)}">${esc(x)}</li>`).join('')}</ol></section>` : ''}
@@ -188,7 +191,7 @@ function renderChar(id) {
   ${extra}
   ${rel.length ? `<section class="sec"><h2>شخصيات مرتبطة</h2><div class="rel">${rel.map(r => `<a href="#/c/${r.id}">${av(r)}${esc(r.name)}</a>`).join('')}</div></section>` : ''}
   <nav class="pn" aria-label="التنقل">${prev ? `<a href="#/c/${prev.id}"><small>→ السابق</small><b>${esc(prev.name)}</b></a>` : '<span></span>'}${next ? `<a class="nx" href="#/c/${next.id}"><small>التالي ←</small><b>${esc(next.name)}</b></a>` : '<span></span>'}</nav>
-  </main>`;
+  </div></main>`;
   wireCommon();
   document.getElementById('fv').onclick = () => { fav.has(id) ? fav.delete(id) : fav.add(id); store.set('fav', [...fav]); renderChar(id); };
   document.getElementById('rd').onclick = () => { read.has(id) ? read.delete(id) : read.add(id); store.set('read', [...read]); renderChar(id); };
