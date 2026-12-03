@@ -148,3 +148,61 @@ sup.rn .rb:focus-visible,.rl-b:focus-visible{outline:2px solid var(--e2);outline
 .vs{margin:0}.vn{font-family:var(--head);font-size:.7em;color:var(--brand2);font-weight:700;margin-inline-end:6px;vertical-align:super}
 .rld,.rsrc{color:var(--ink2);font-size:calc(14px*var(--z))}
 @media(min-width:700px){.rpop{align-items:center}.rbox{border-radius:18px}}
+
+/* ================= design layer: fields, names, interaction ================= */
+/* بطاقة التعريف: كل حقل بطاقة ملوّنة قائمة بذاتها */
+.facts{display:grid;gap:10px;background:none;border:0;box-shadow:none;overflow:visible;padding:0}
+.fact{position:relative;border:1px solid var(--fbd);background:var(--fbg);border-radius:16px;border-inline-start:5px solid var(--fc);box-shadow:0 1px 2px rgba(20,40,50,.05);transition:box-shadow .2s var(--ease),transform .2s var(--ease)}
+.fact .fl{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;background:none;border:0;padding:11px 16px 2px;font-family:var(--head);font-weight:800;font-size:calc(13.5px*var(--z));color:var(--fc);text-align:start;cursor:pointer;line-height:1.7}
+.fact .fl span{flex:1;min-width:0}
+.fact .fl .chev{flex:none;width:0;height:0;border-inline-start:5px solid transparent;border-inline-end:5px solid transparent;border-top:6px solid currentColor;opacity:.7;transition:transform .22s var(--ease)}
+.fact[data-open="0"] .fl .chev{transform:rotate(-90deg)}
+.fact .v{padding:0 16px 13px;font-size:calc(17.5px*var(--z));line-height:1.95}
+.fact[data-open="0"] .v{display:none}
+.fact:active{box-shadow:0 4px 14px rgba(20,40,50,.12)}
+.fact.f-name{--fc:#8a6415;--fbg:#fbf4e2;--fbd:#e8d7ab}
+.fact.f-time{--fc:hsl(var(--h) 48% 30%);--fbg:hsl(var(--h) 42% 95%);--fbd:hsl(var(--h) 32% 84%)}
+.fact.f-books{--fc:#0f5a6e;--fbg:#eaf4f6;--fbd:#c3dee4}
+.fact.f-refs{--fc:#4b3f8f;--fbg:#f0eefa;--fbd:#d6d0f0}
+.fact.f-other{--fc:var(--ink2);--fbg:var(--surface);--fbd:var(--line)}
+:root[data-theme=dark] .fact.f-name{--fc:#e5bd6a;--fbg:#241f12;--fbd:#4a3d1c}
+:root[data-theme=dark] .fact.f-time{--fc:hsl(var(--h) 60% 74%);--fbg:hsl(var(--h) 26% 15%);--fbd:hsl(var(--h) 26% 28%)}
+:root[data-theme=dark] .fact.f-books{--fc:#8fd3e2;--fbg:#122a30;--fbd:#234a53}
+:root[data-theme=dark] .fact.f-refs{--fc:#b7aef0;--fbg:#1c1a2c;--fbd:#332e52}
+:root[data-theme=dark] .fact.f-other{--fc:var(--ink2);--fbg:var(--surface);--fbd:var(--line)}
+/* أسماء الشخصيات داخل النص: روابط ملوّنة بلون عصرها */
+.chr{color:hsl(var(--h) 55% 30%);font-weight:600;text-decoration:none;border-bottom:2px solid hsl(var(--h) 50% 72%);padding-bottom:1px;border-radius:2px;transition:background .18s,border-color .18s}
+.chr:active{background:hsl(var(--h) 60% 91%)}
+:root[data-theme=dark] .chr{color:hsl(var(--h) 62% 74%);border-bottom-color:hsl(var(--h) 40% 45%)}
+@media(hover:hover){.chr:hover{border-bottom-color:currentColor}}
+/* شاهد الكتاب المقدس: حبّة ذهبية مفتوحة بالنص */
+.rv{color:#8a6415;background:#fbf4e2;border:1px solid #e8d7ab;border-radius:9px;padding:1px 7px;margin:0 2px;font-size:.9em;text-decoration:none;transition:background .18s,transform .12s;white-space:nowrap}
+.rv:active{transform:scale(.96);background:#f2e5c4}
+:root[data-theme=dark] .rv{color:#e5bd6a;background:#241f12;border-color:#4a3d1c}
+:root[data-theme=dark] .rv:active{background:#332b16}
+/* أقسام تُفتح وتُغلق */
+.sech{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;min-height:44px;font-family:var(--head);font-weight:800;font-size:calc(20px*var(--z));color:var(--et);text-align:start;cursor:pointer;line-height:1.6}
+.sech span{flex:0 1 auto;min-width:0}
+.sech .chev{flex:none;width:0;height:0;border-inline-start:6px solid transparent;border-inline-end:6px solid transparent;border-top:7px solid currentColor;opacity:.75;transition:transform .22s var(--ease)}
+.sec[data-open="0"] .sech .chev{transform:rotate(-90deg)}
+.sec[data-open="0"] .secb{display:none}
+.sec[data-open="0"] .sech{opacity:.85}
+/* شريط تقدّم القراءة بلون العصر */
+.prog{position:fixed;top:0;inset-inline:0;height:3px;transform:scaleX(0);transform-origin:right;background:linear-gradient(to left,var(--gold),var(--e2));z-index:60;pointer-events:none;transition:transform .08s linear}
+/* لمس البطاقات والأزرار */
+.card::before{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,var(--es) 0,transparent 70%);opacity:.85;pointer-events:none}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 0 transparent;transition:box-shadow .22s var(--ease)}
+.card:active{transform:scale(.975)}
+.card:active::after{box-shadow:inset 0 0 0 2px var(--e2)}
+.chip:hover,.act:hover{border-color:var(--e2)}
+.chip:active,.act:active{transform:scale(.97)}
+.tbtn:hover{background:rgba(255,255,255,.22)}
+.rel a:active{transform:scale(.97)}
+/* نافذة المرجع المكتوب */
+.rbd .srcline{font-size:calc(19px*var(--z));line-height:2;margin:6px 0 8px;color:var(--ink)}
+/* أرقام المراجع: حبّة واضحة قابلة للمس */
+sup.rn{font-size:.74em;line-height:0;vertical-align:super;margin:0 2px;font-family:var(--head)}
+sup.rn .rb{display:inline-block;font-weight:800;padding:0 6px;min-width:20px;text-align:center;border-radius:7px;background:#eaf4f6;border:1px solid #c3dee4;color:#0f5a6e;text-decoration:none;line-height:1.6;transition:background .18s,transform .12s}
+sup.rn .rb:active{background:#d8ebef;transform:scale(.94)}
+:root[data-theme=dark] sup.rn .rb{background:#122a30;border-color:#234a53;color:#8fd3e2}
+:root[data-theme=dark] sup.rn .rb:active{background:#1b3a42}

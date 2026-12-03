@@ -76,9 +76,41 @@ function splitRefs(text) {
 }
 function stripRefs(t) { return splitRefs(t).map(p => p.r ? '' : p.t).join(''); }
 let REFS = [], VERSES = [];
+
+/* ---------- أسماء الشخصيات داخل النص: روابط ملوّنة ---------- */
+const NAME_STOP = new Set(['متي', 'الكبير', 'الصغير', 'العذراء', 'اللاهوتي', 'حنان', 'العشار', 'ابن', 'ابو', 'ملك']);
+let NAME_RE = null, NAME_IDS = new Map(), CURID = null;
+function buildNames() {
+  const idOf = new Map(), form = new Map();
+  const add = (raw, id) => {
+    const t = String(raw || '').replace(/\([^)]*\)/g, ' ').replace(/[«»"'’]/g, ' ').trim();
+    if (t.replace(/[^\u0621-\u064A]/g, '').length < 3) return;
+    const k = norm(t);
+    if (!k || NAME_STOP.has(k)) return;
+    if (idOf.has(k) && idOf.get(k) !== id) { idOf.set(k, null); return; }
+    idOf.set(k, id);
+    if (!form.has(k)) form.set(k, t);
+  };
+  for (const c of DATA.characters) { add(c.name, c.id); (c.aliases || []).forEach(a => add(a, c.id)); }
+  const keys = [...form.keys()].filter(k => idOf.get(k)).sort((a, b) => form.get(b).length - form.get(a).length);
+  NAME_IDS = new Map(keys.map(k => [k, idOf.get(k)]));
+  if (!keys.length) { NAME_RE = null; return; }
+  try { NAME_RE = new RegExp('(^|[^\\u0621-\\u064A])((?:' + keys.map(k => tokRe(form.get(k))).join('|') + '))(?![\\u0621-\\u064A])', 'g'); } catch (_) { NAME_RE = null; }
+}
+function linkNames(html) {
+  if (!NAME_RE) return html;
+  const seen = new Set();
+  NAME_RE.lastIndex = 0;
+  return html.replace(NAME_RE, (m, pre, word) => {
+    const id = NAME_IDS.get(norm(word));
+    if (!id || id === CURID || seen.has(id)) return m;
+    seen.add(id);
+    return pre + `<a class="chr" href="#/c/${id}" style="--h:${hue((BY[id] || {}).era)}">${word}</a>`;
+  });
+}
 function cite(text) {
   return splitRefs(text).map(p => {
-    if (!p.r) return esc(p.t);
+    if (!p.r) return linkNames(esc(p.t));
     const g = p.r, pr = parseRef(g);
     if (pr) {                       /* شاهد كتابي: يبقى داخل النص ولا يُرقّم */
       VERSES.push({t: g, p: pr});
@@ -93,16 +125,17 @@ function cite(text) {
 }
 function refList() {
   if (!REFS.length) return '';
-  return `<section class="sec refs"><h2>المراجع</h2><ol class="rl">${REFS.map((r, i) => {
+  return `<ol class="rl">${REFS.map((r, i) => {
     const lab = esc(r.t);
-    return `<li id="rf${i + 1}" data-n="${ar(i + 1)}">${r.p ? `<button class="rb rl-b" data-r="${i}">${lab}</button>` : `<span>${lab}</span>`}</li>`;
-  }).join('')}</ol></section>`;
+    return `<li id="rf${i + 1}" data-n="${ar(i + 1)}"><button class="rb rl-b" data-r="${i}">${lab}</button></li>`;
+  }).join('')}</ol>`;
 }
-async function openPassage(r) {
-  if (!r || !r.p) return;
+async function openPassage(r, n) {
+  if (!r || !r.t) return;
   document.getElementById('rpop')?.remove();
+  const title = r.p ? r.t : 'المرجع ' + ar(n || 0);
   const o = document.createElement('div'); o.id = 'rpop'; o.className = 'rpop';
-  o.innerHTML = `<div class="rbox" role="dialog" aria-modal="true" aria-label="${esc(r.t)}" tabindex="-1"><div class="rhd"><b>${esc(r.t)}</b><button class="rx" aria-label="إغلاق">×</button></div><div class="rbd"><p class="rld">جارٍ التحميل…</p></div></div>`;
+  o.innerHTML = `<div class="rbox" role="dialog" aria-modal="true" aria-label="${esc(title)}" tabindex="-1"><div class="rhd"><b>${esc(title)}</b><button class="rx" aria-label="إغلاق">×</button></div><div class="rbd"><p class="rld">جارٍ التحميل…</p></div></div>`;
   document.body.appendChild(o);
   const box = o.querySelector('.rbox'), body = o.querySelector('.rbd');
   const close = () => { o.remove(); document.removeEventListener('keydown', kd); prev && prev.focus && prev.focus(); };
@@ -111,6 +144,7 @@ async function openPassage(r) {
   document.addEventListener('keydown', kd);
   o.onclick = e => { if (e.target === o) close(); };
   o.querySelector('.rx').onclick = close; box.focus();
+  if (!r.p) { body.innerHTML = `<p class="srcline">${esc(r.t)}</p><p class="rld">مصدر مكتوب.</p>`; return; }
   let html = '';
   for (const part of r.p) {
     const bd = await bookData(part.b);
@@ -130,8 +164,8 @@ async function openPassage(r) {
   }
   body.innerHTML = html + '<p class="rsrc">ترجمة فان دايك</p>';
 }
-const openRef = i => openPassage(REFS[i]);
-const openVerse = v => openPassage(VERSES[v]);
+const openRef = i => openPassage(REFS[i], i + 1);
+const openVerse = v => openPassage(VERSES[v], 0);
 setTimeout(() => { if (navigator.connection && navigator.connection.saveData) return; (async () => { for (let b = 1; b <= 66; b++) { await bookData(b); await new Promise(r => setTimeout(r, 400)); } })(); }, 8000);
 document.addEventListener('click', e => { const b = e.target.closest('.rb'); if (b) { e.preventDefault(); openRef(+b.dataset.r); return; } const v = e.target.closest('.rv'); if (v) { e.preventDefault(); openVerse(+v.dataset.v); } });
 
@@ -161,6 +195,7 @@ async function load() {
     extra: norm((c.sections || []).map(s => [s.title].concat(s.items || s.paras || []).join(' ')).join(' ')),
     era: norm((ERA[c.era] || {}).title)
   }));
+  buildNames();
 }
 
 function search(q) {
@@ -297,22 +332,27 @@ function renderChar(id) {
   const prev = list[i - 1] || DATA.characters[c.n - 1], next = list[i + 1] || DATA.characters[c.n + 1];
   const rel = (c.related || []).map(r => BY[r]).filter(Boolean);
   REFS = []; VERSES = [];
+  CURID = c.id;
+  const FIELD = {'معنى الاسم': 'f-name', 'الموضع والزمن': 'f-time', 'كل المواضع': 'f-refs'};
   const fx = f => /المراجع/.test(f[0]) ? esc(f[1]) : cite(f[1]);
-  const facts = (c.facts || []).map(f => `<div class="fact"><div class="l">${esc(f[0])}</div><div class="v">${fx(f)}</div></div>`).join('');
-  const extraF = () => (c.sections || []).map(s => `<section class="sec"><h2>${esc(s.title)}</h2>${(s.paras || []).map(p => `<p>${cite(p)}</p>`).join('')}${s.items ? `<ul>${s.items.map(x => `<li>${cite(x)}</li>`).join('')}</ul>` : ''}</section>`).join('');
-  $app.innerHTML = header(false) + `<main class="wrap tn view" style="--h:${hue(c.era)}"><div class="col">
+  const facts = (c.facts || []).map(f => `<div class="fact ${FIELD[f[0]] || 'f-other'}"><button class="fl" aria-expanded="true"><span>${esc(f[0])}</span><i class="chev" aria-hidden="true"></i></button><div class="v">${fx(f)}</div></div>`).join('')
+    + (c.books ? `<div class="fact f-books"><button class="fl" aria-expanded="true"><span>الأسفار</span><i class="chev" aria-hidden="true"></i></button><div class="v">${esc(c.books)}</div></div>` : '');
+  const secOpen = store.get('secs', {});
+  const sec = (key, title, inner) => `<section class="sec" data-sec="${esc(key)}"${secOpen[key] === false ? ' data-open="0"' : ''}><h2><button class="sech" aria-expanded="${secOpen[key] === false ? 'false' : 'true'}"><span>${title}</span><i class="chev" aria-hidden="true"></i></button></h2><div class="secb">${inner}</div></section>`;
+  const extraF = () => (c.sections || []).map(s => sec('x-' + s.title, esc(s.title), (s.paras || []).map(p => `<p>${cite(p)}</p>`).join('') + (s.items ? `<ul>${s.items.map(x => `<li>${cite(x)}</li>`).join('')}</ul>` : ''))).join('');
+  $app.innerHTML = header(false) + `<div class="prog" id="prog" aria-hidden="true"></div><main class="wrap tn view" style="--h:${hue(c.era)}"><div class="col">
   <a class="back" href="#/">→ كل الشخصيات</a>
   <div class="ch-hero"><span class="big" aria-hidden="true">${esc(initial(c.name))}</span><div class="era-tag">${c.testament === 'nt' ? 'العهد الجديد' : 'العهد القديم'}${e.title ? ' · ' + esc(e.title) : ''}</div><h1>${esc(c.name)}</h1><span class="scr">${esc(c.books)}</span></div>
   <div class="acts"><button class="act" id="fv" aria-pressed="${fav.has(c.id)}">${fav.has(c.id) ? '★ في المفضلة' : '☆ مفضلة'}</button>
   <button class="act" id="rd" aria-pressed="${read.has(c.id)}">${read.has(c.id) ? '✓ قرأتها' : 'علّم كمقروءة'}</button>
   ${navigator.share ? '<button class="act" id="sh">مشاركة</button>' : ''}</div>
-  ${facts ? `<section class="sec"><h2>بطاقة التعريف</h2><div class="facts">${facts}</div></section>` : ''}
-  ${(c.paras || []).length ? `<section class="sec"><h2>القصة</h2><div class="story">${c.paras.map(p => `<p>${cite(p)}</p>`).join('')}</div></section>` : ''}
-  ${(c.events || []).length ? `<section class="sec"><h2>أهم الأحداث</h2><ol class="tl">${c.events.map((x, k) => `<li data-n="${ar(k + 1)}">${cite(x)}</li>`).join('')}</ol></section>` : ''}
-  ${c.lesson ? `<section class="sec"><div class="lesson"><div class="l">الدرس والتطبيق</div>${cite(c.lesson)}</div></section>` : ''}
+  ${facts ? sec('facts', 'بطاقة التعريف', `<div class="facts">${facts}</div>`) : ''}
+  ${(c.paras || []).length ? sec('story', 'القصة', `<div class="story">${c.paras.map(p => `<p>${cite(p)}</p>`).join('')}</div>`) : ''}
+  ${(c.events || []).length ? sec('events', 'أهم الأحداث', `<ol class="tl">${c.events.map((x, k) => `<li data-n="${ar(k + 1)}">${cite(x)}</li>`).join('')}</ol>`) : ''}
+  ${c.lesson ? sec('lesson', 'الدرس والتطبيق', `<div class="lesson">${cite(c.lesson)}</div>`) : ''}
   ${extraF()}
-  ${refList()}
-  ${rel.length ? `<section class="sec"><h2>شخصيات مرتبطة</h2><div class="rel">${rel.map(r => `<a href="#/c/${r.id}">${av(r)}${esc(r.name)}</a>`).join('')}</div></section>` : ''}
+  ${REFS.length ? sec('refs', 'المراجع', refList()) : ''}
+  ${rel.length ? sec('related', 'شخصيات مرتبطة', `<div class="rel">${rel.map(r => `<a href="#/c/${r.id}">${av(r)}${esc(r.name)}</a>`).join('')}</div>`) : ''}
   <nav class="pn" aria-label="التنقل">${prev ? `<a href="#/c/${prev.id}"><small>→ السابق</small><b>${esc(prev.name)}</b></a>` : '<span></span>'}${next ? `<a class="nx" href="#/c/${next.id}"><small>التالي ←</small><b>${esc(next.name)}</b></a>` : '<span></span>'}</nav>
   </div></main>`;
   wireCommon();
@@ -328,7 +368,24 @@ function wireCommon() {
   });
   const t = document.querySelector('[data-theme-toggle]');
   if (t) t.onclick = () => { theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('theme', theme); applyPrefs(); t.textContent = theme === 'dark' ? '☀' : '☾'; };
+  document.querySelectorAll('.sec .sech').forEach(b => b.onclick = () => {
+    const s = b.closest('.sec'), open = s.getAttribute('data-open') !== '0';
+    s.setAttribute('data-open', open ? '0' : '1');
+    b.setAttribute('aria-expanded', open ? 'false' : 'true');
+    const st = store.get('secs', {}); st[s.dataset.sec] = !open; store.set('secs', st);
+  });
+  document.querySelectorAll('.fact .fl').forEach(b => b.onclick = () => {
+    const f = b.closest('.fact'), open = f.getAttribute('data-open') !== '0';
+    f.setAttribute('data-open', open ? '0' : '1');
+    b.setAttribute('aria-expanded', open ? 'false' : 'true');
+  });
 }
+addEventListener('scroll', () => {
+  const pg = document.getElementById('prog');
+  if (!pg) return;
+  const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+  pg.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, h.scrollTop / max) : 0) + ')';
+}, { passive: true });
 function route() {
   const h = decodeURIComponent(location.hash || '#/');
   let m;
