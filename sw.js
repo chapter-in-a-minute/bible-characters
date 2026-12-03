@@ -1,5 +1,5 @@
 // Service worker: يخزّن التطبيق كله عند أول فتح ليعمل بدون إنترنت.
-const BUILD = '8807a6e2c414';
+const BUILD = 'e84e78ce5f7a';
 const CACHE = 'bcx-' + BUILD;
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'data/characters.json', 'fonts/naskh.woff', 'fonts/kufi.woff',
