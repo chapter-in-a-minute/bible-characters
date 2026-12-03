@@ -345,16 +345,35 @@ function renderChar(id) {
     + (c.books ? `<div class="fact f-books"><button class="fl" aria-expanded="true"><span>الأسفار</span><i class="chev" aria-hidden="true"></i></button><div class="v">${esc(c.books)}</div></div>` : '');
   const secOpen = store.get('secs', {});
   const mins = t => { const w = stripRefs(t).split(/\s+/).filter(Boolean).length; return Math.max(1, Math.round(w / 170)); };
-  const paras = c.paras || [], evs = c.events || [], weave = Array.isArray(c.weave) ? c.weave : [];
-  const LBL = new Set(evs); 
-  const split = (p, i) => { const k = p.indexOf(':'); const h = k > 0 && k <= 24 ? p.slice(0, k).trim() : ''; return h ? [h, p.slice(k + 1).trim()] : ['', p]; };
-  const mv = (p, i, mode) => { const [h, b] = split(p, i); const to = mode === 's' ? 'w' : 's';
-    const jump = weave.length ? `<button class="jmp" data-jump="${to}${i}" aria-label="${mode === 's' ? 'اقرأ هذا المقطع مع التأمل' : 'ارجع إلى هذا المقطع في القصة وحدها'}">${mode === 's' ? 'مع التأمل ↓' : '↑ القصة وحدها'}</button>` : '';
-    return `<article class="mv" id="${mode}${i}"><header class="mh"><span class="mn">${ar(i + 1)}</span>${h ? `<h3>${esc(h)}</h3>` : ''}${jump}</header><p>${cite(b)}</p></article>`; };
-  const refl = (w, i) => `<aside class="rf" id="r${i}"><span class="rt">تأمل</span><p>${cite(w.text)}</p></aside>`;
-  const storyHtml = () => paras.map((p, i) => mv(p, i, 's')).join('');
-  const weaveHtml = () => paras.map((p, i) => mv(p, i, 'w') + weave.filter(w => w.after === i).map(w => refl(w, weave.indexOf(w))).join('')).join('');
-  const nMv = paras.length, tStory = paras.reduce((n, p) => n + mins(p), 0);
+  const paras = c.paras || [];
+  const parts = Array.isArray(c.parts) && c.parts.length === paras.length ? c.parts : null;
+  const clean = t => String(t).trim().replace(/^[،\s]+/, '').replace(/[،\s]+$/, '');
+  const lab = t => { const k = t.indexOf(':'); return k > 0 && k <= 24 ? [t.slice(0, k).trim(), t.slice(k + 1).trim()] : ['', t]; };
+  const sg = (x, i, j, text) => `<span class="sg" data-sg="${i}.${j}">${cite(text)}</span>`;
+  const hasS = i => parts ? parts[i].some(x => x.k === 's') : true;
+  const mvIdx = paras.map((p, i) => i).filter(hasS);
+  const jumpBtn = (mode, i) => parts ? `<button class="jmp" data-jump="${mode === 's' ? 'w' : 's'}${i}" aria-label="${mode === 's' ? 'اقرأ هذا المقطع مع التأمل' : 'ارجع إلى هذا المقطع في القصة وحدها'}">${mode === 's' ? 'مع التأمل ↓' : '↑ القصة وحدها'}</button>` : '';
+  const mvHead = (i, h, mode) => `<header class="mh"><span class="mn">${ar(i + 1)}</span>${h ? `<h3>${esc(h)}</h3>` : ''}${jumpBtn(mode, i)}</header>`;
+  const sBody = (i, segs) => { let h = ''; const html = segs.map(([x, j], n) => { let t = clean(x.t); if (n === 0 && j === 0) { const [hh, b] = lab(t); h = hh; t = b; } return sg(x, i, j, t); }).join(' '); return [h, html]; };
+  const mvStory = (i, mode) => {
+    if (!parts) { const [h, b] = lab(paras[i]); return `<article class="mv" id="${mode}${i}">${mvHead(i, h, mode)}<p>${cite(b)}</p></article>`; }
+    const segs = parts[i].map((x, j) => [x, j]).filter(([x]) => x.k === 's'); const [h, html] = sBody(i, segs);
+    return `<article class="mv" id="${mode}${i}">${mvHead(i, h, mode)}<p>${html}</p></article>`; };
+  const storyHtml = () => mvIdx.map(i => mvStory(i, 's')).join('');
+  const rbox = (inner, who, id) => `<aside class="rf"${id ? ` id="${id}"` : ''}><span class="rt">تأمل${who ? ' · ' + esc(who) : ''}</span><p>${inner}</p></aside>`;
+  let nRef = 0;
+  const weaveMv = i => {
+    const segs = parts[i]; let out = `<article class="mv" id="w${i}">${mvHead(i, lab(clean(segs.find(x => x.k === 's').t))[0], 'w')}`; let first = true, run = [];
+    const flush = () => { if (!run.length) return; const k = run[0][0].k;
+      if (k === 's') { const html = run.map(([x, j], n) => { let t = clean(x.t); if (first && n === 0) { t = lab(t)[1]; } return sg(x, i, j, t); }).join(' '); out += `<p>${html}</p>`; first = false; }
+      else { nRef++; out += rbox(run.map(([x, j]) => sg(x, i, j, clean(x.t))).join(' '), ''); }
+      run = []; };
+    segs.forEach((x, j) => { if (run.length && run[0][0].k !== x.k) flush(); run.push([x, j]); }); flush();
+    out += '</article>';
+    parts.forEach((pp, pi) => pp.forEach((x, j) => { if (x.k === 'r' && x.to === i) { nRef++; let t = clean(x.t); if (x.lab) t = lab(t)[1]; out += rbox(sg(x, pi, j, t), x.src); } }));
+    return out; };
+  const weaveHtml = () => mvIdx.map(i => weaveMv(i)).join('');
+  const nMv = mvIdx.length, tStory = mvIdx.reduce((n, i) => n + (parts ? mins(parts[i].filter(x => x.k === 's').map(x => x.t).join(' ')) : mins(paras[i])), 0);
   const sec = (key, title, inner, info) => `<section class="sec" id="s-${esc(key)}" data-sec="${esc(key)}"${secOpen[key] === false ? ' data-open="0"' : ''}><h2><button class="sech" aria-expanded="${secOpen[key] === false ? 'false' : 'true'}"><span class="st">${title}</span>${info ? `<small class="si">${info}</small>` : ''}<i class="chev" aria-hidden="true"></i></button></h2><div class="secb">${inner}</div></section>`;
   const extraF = () => (c.sections || []).map(s => sec('x-' + s.title, esc(s.title), (s.paras || []).map(p => `<p>${cite(p)}</p>`).join('') + (s.items ? `<ul>${s.items.map(x => `<li>${cite(x)}</li>`).join('')}</ul>` : ''))).join('');
   $app.innerHTML = header(false) + `<div class="prog" id="prog" aria-hidden="true"></div><main class="wrap tn view" style="--h:${hue(c.era)}"><div class="col">
@@ -365,8 +384,8 @@ function renderChar(id) {
   ${navigator.share ? '<button class="act" id="sh">مشاركة</button>' : ''}</div>
   <nav class="tabs" id="tabs" aria-label="أقسام الصفحة"></nav>
   ${facts ? sec('facts', 'بطاقة التعريف', `<div class="facts">${facts}</div>`, esc((c.facts || []).map(f => f[0]).join(' · '))) : ''}
-  ${paras.length ? sec('story', 'القصة', `<div class="story">${storyHtml()}</div>`, `${ar(nMv)} مقاطع · نحو ${ar(tStory)} دقيقة قراءة · نص السيرة وحده`) : ''}
-  ${paras.length && weave.length ? sec('weave', 'القصة مع التأمل', `<div class="story weave">${weaveHtml()}</div>`, `${ar(weave.length)} تأملات بين المقاطع · نحو ${ar(tStory + weave.reduce((n, w) => n + mins(w.text), 0))} دقيقة · السيرة ثم التأمل عند موضعه`) : ''}
+  ${paras.length ? sec('story', 'القصة', `<div class="story">${storyHtml()}</div>`, parts ? `${ar(nMv)} مقاطع · نحو ${ar(tStory)} دقيقة قراءة · السيرة مروية بالترتيب بلا تفسير` : `${ar(nMv)} مقاطع · نحو ${ar(tStory)} دقيقة قراءة`) : ''}
+  ${parts ? sec('weave', 'القصة مع التأمل', `<div class="story weave">${weaveHtml()}</div>`, `${ar(nRef)} تأملات بجانب المقاطع التي تشرحها · القصة نفسها بالترتيب`) : ''}
   ${(c.events || []).length ? sec('events', 'أهم الأحداث', `<ol class="tl">${c.events.map((x, k) => `<li data-n="${ar(k + 1)}">${cite(x)}</li>`).join('')}</ol>`, `${ar(c.events.length)} أحداث: من «${esc(stripRefs(c.events[0]))}» إلى «${esc(stripRefs(c.events[c.events.length - 1]))}»`) : ''}
   ${c.lesson ? sec('lesson', 'الدرس والتطبيق', `<div class="lesson">${cite(c.lesson)}</div>`, `خلاصة السيرة في فقرة واحدة · نحو ${ar(mins(c.lesson))} دقيقة`) : ''}
   ${extraF()}
