@@ -15,6 +15,96 @@ const ar = n => String(n).replace(/\d/g, d => AR[d]);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const norm = s => String(s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
 
+/* ---------- المراجع: أرقام علوية وقائمة في نهاية الصفحة ---------- */
+const BK = {'تك':1,'خر':2,'لا':3,'عد':4,'تث':5,'يش':6,'قض':7,'را':8,'١ صم':9,'٢ صم':10,'١ مل':11,'٢ مل':12,'١ أخ':13,'٢ أخ':14,'عز':15,'نح':16,'أس':17,'أي':18,'مز':19,'أم':20,'جا':21,'نش':22,'إش':23,'إر':24,'مرا':25,'حز':26,'دا':27,'هو':28,'يؤ':29,'عا':30,'عو':31,'يون':32,'مي':33,'نا':34,'حب':35,'صف':36,'حج':37,'زك':38,'مل':39,'ملا':39,'مت':40,'مر':41,'لو':42,'يو':43,'أع':44,'رو':45,'١ كو':46,'٢ كو':47,'غل':48,'غلا':48,'أف':49,'فيل':50,'كو':51,'١ تس':52,'٢ تس':53,'١ تي':54,'٢ تي':55,'تي':56,'فل':57,'عب':58,'يع':59,'١ بط':60,'٢ بط':61,'١ يو':62,'٢ يو':63,'٣ يو':64,'يه':65,'رؤ':66};
+const BKN = {1:'تكوين',2:'خروج',3:'لاويين',4:'عدد',5:'تثنية',6:'يشوع',7:'القضاة',8:'راعوث',9:'١ صموئيل',10:'٢ صموئيل',11:'١ ملوك',12:'٢ ملوك',13:'١ أخبار الأيام',14:'٢ أخبار الأيام',15:'عزرا',16:'نحميا',17:'أستير',18:'أيوب',19:'المزامير',20:'الأمثال',21:'الجامعة',22:'نشيد الأنشاد',23:'إشعياء',24:'إرميا',25:'مراثي إرميا',26:'حزقيال',27:'دانيال',28:'هوشع',29:'يوئيل',30:'عاموس',31:'عوبديا',32:'يونان',33:'ميخا',34:'ناحوم',35:'حبقوق',36:'صفنيا',37:'حجي',38:'زكريا',39:'ملاخي',40:'متى',41:'مرقس',42:'لوقا',43:'يوحنا',44:'أعمال الرسل',45:'رومية',46:'١ كورنثوس',47:'٢ كورنثوس',48:'غلاطية',49:'أفسس',50:'فيلبي',51:'كولوسي',52:'١ تسالونيكي',53:'٢ تسالونيكي',54:'١ تيموثاوس',55:'٢ تيموثاوس',56:'تيطس',57:'فليمون',58:'العبرانيين',59:'يعقوب',60:'١ بطرس',61:'٢ بطرس',62:'١ يوحنا',63:'٢ يوحنا',64:'٣ يوحنا',65:'يهوذا',66:'الرؤيا'};
+const ONE = new Set([31, 57, 63, 64, 65]);
+const num = s => +String(s).replace(/[٠-٩]/g, d => AR.indexOf(d));
+const CITE_RE = /[ \u00A0]*\(([^()]*[٠-٩][^()]*)\)/g;
+const BKRE = /^\s*(?:(?:من|انظر|و)\s+)?((?:[١٢٣]\s)?[^\s٠-٩:،؛\-–]+)\s*(?=[٠-٩])/;
+function parseRef(s) {
+  const out = [];
+  for (const part of s.split('؛')) {
+    const m = part.match(BKRE);
+    if (!m) return null;
+    const b = BK[m[1].trim()]; if (!b) return null;
+    const rest = part.slice(m[0].length).trim();
+    let ctx = 0;
+    const segs = [];
+    for (const raw of rest.split('،')) {
+      const p = raw.trim().replace(/\s+/g, ' ');
+      const x = p.match(/^(?:([٠-٩]+) ?: ?)?([٠-٩]+)(?: ?[–-] ?(?:([٠-٩]+) ?: ?)?([٠-٩]+))?$/);
+      if (!x) return null;
+      let c1, v1, c2, v2;
+      if (x[1]) { c1 = num(x[1]); v1 = num(x[2]); c2 = x[3] ? num(x[3]) : c1; v2 = x[4] ? num(x[4]) : v1; ctx = c1; }
+      else if (ctx || ONE.has(b)) { c1 = ctx || 1; ctx = c1; v1 = num(x[2]); c2 = c1; v2 = x[4] ? num(x[4]) : v1; }
+      else { c1 = num(x[2]); c2 = x[4] ? num(x[4]) : c1; v1 = 1; v2 = 0; ctx = 0; }
+      segs.push([c1, v1, c2, v2]);
+    }
+    out.push({b, segs});
+  }
+  return out.length ? out : null;
+}
+const isCite = s => parseRef(s) || /[٠-٩]+ ?: ?[٠-٩]/.test(s) || /القمص|تفسير|عظة|كتاب |ص ?[٠-٩]|مجلد|الجزء/.test(s) && !/^[٠-٩]+$/.test(s.trim());
+const BIB = {};
+async function bookData(b) {
+  if (BIB[b]) return BIB[b];
+  try { BIB[b] = await (await fetch('data/bible/' + b + '.json')).json(); } catch (_) { BIB[b] = null; }
+  return BIB[b];
+}
+function stripRefs(t) { return String(t || '').replace(CITE_RE, (m, g) => isCite(g) ? '' : m); }
+let REFS = [];
+function cite(text) {
+  return esc(text).replace(CITE_RE, (m, g) => {
+    if (!isCite(g)) return m;
+    let i = REFS.findIndex(r => r.t === g);
+    if (i < 0) { REFS.push({t: g, p: parseRef(g)}); i = REFS.length - 1; }
+    const n = ar(i + 1);
+    return `<sup class="rn" id="rn${i + 1}"><button class="rb" data-r="${i}" aria-label="المرجع ${n}: ${esc(g)}">${n}</button></sup>`;
+  });
+}
+function refList() {
+  if (!REFS.length) return '';
+  return `<section class="sec refs"><h2>المراجع</h2><ol class="rl">${REFS.map((r, i) => {
+    const lab = esc(r.t);
+    return `<li id="rf${i + 1}" data-n="${ar(i + 1)}">${r.p ? `<button class="rb rl-b" data-r="${i}">${lab}</button>` : `<span>${lab}</span>`}</li>`;
+  }).join('')}</ol></section>`;
+}
+async function openRef(i) {
+  const r = REFS[i]; if (!r || !r.p) return;
+  document.getElementById('rpop')?.remove();
+  const o = document.createElement('div'); o.id = 'rpop'; o.className = 'rpop';
+  o.innerHTML = `<div class="rbox" role="dialog" aria-modal="true" aria-label="${esc(r.t)}" tabindex="-1"><div class="rhd"><b>${esc(r.t)}</b><button class="rx" aria-label="إغلاق">×</button></div><div class="rbd"><p class="rld">جارٍ التحميل…</p></div></div>`;
+  document.body.appendChild(o);
+  const box = o.querySelector('.rbox'), body = o.querySelector('.rbd');
+  const close = () => { o.remove(); document.removeEventListener('keydown', kd); prev && prev.focus && prev.focus(); };
+  const kd = e => { if (e.key === 'Escape') close(); };
+  const prev = document.activeElement;
+  document.addEventListener('keydown', kd);
+  o.onclick = e => { if (e.target === o) close(); };
+  o.querySelector('.rx').onclick = close; box.focus();
+  let html = '';
+  for (const part of r.p) {
+    const bd = await bookData(part.b);
+    if (!bd) { html += `<p class="rld">تعذّر تحميل ${esc(BKN[part.b])}. جرّب مرة أخرى بالاتصال بالإنترنت.</p>`; continue; }
+    for (const [c1, v1, c2, v2] of part.segs) {
+      let n = 0, head = '', rows = '';
+      for (let c = c1; c <= c2; c++) {
+        const vs = bd[c]; if (!vs) continue;
+        const a = c === c1 ? v1 : 1, z = (c === c2 && v2) ? Math.min(v2, vs.length) : vs.length;
+        for (let v = a; v <= z; v++) { if (n++ >= 80) break; rows += `<p class="vs"><span class="vn">${ar(v)}</span>${esc(vs[v - 1])}</p>`; }
+        if (n > 80) break;
+      }
+      if (!rows) rows = '<p class="rld">لم يوجد هذا النص في الكتاب.</p>';
+      head = `<h3>${esc(BKN[part.b])} ${ar(c1)}${c2 !== c1 ? ' – ' + ar(c2) : ''}</h3>`;
+      html += head + rows + (n > 80 ? '<p class="rld">… ويكمل النص في الكتاب المقدس.</p>' : '');
+    }
+  }
+  body.innerHTML = html + '<p class="rsrc">ترجمة فان دايك</p>';
+}
+setTimeout(() => { if (navigator.connection && navigator.connection.saveData) return; (async () => { for (let b = 1; b <= 66; b++) { await bookData(b); await new Promise(r => setTimeout(r, 400)); } })(); }, 8000);
+document.addEventListener('click', e => { const b = e.target.closest('.rb'); if (b) { e.preventDefault(); openRef(+b.dataset.r); } });
+
 function applyPrefs() {
   const r = document.documentElement;
   r.style.setProperty('--z', zoom);
@@ -77,7 +167,7 @@ function hl(text, toks) {
   return h;
 }
 function snippet(c, toks) {
-  const pool = [].concat(c.paras || [], c.events || [], [c.lesson || ''], (c.facts || []).map(f => f[1]));
+  const pool = [].concat(c.paras || [], c.events || [], [c.lesson || ''], (c.facts || []).map(f => f[1])).map(stripRefs);
   const res = toks.map(t => new RegExp(tokRe(t)));
   for (const p of pool) {
     if (res.some(r => r.test(p))) {
@@ -176,8 +266,10 @@ function renderChar(id) {
   const e = ERA[c.era] || {}, list = DATA.characters.filter(x => x.era === c.era), i = list.indexOf(c);
   const prev = list[i - 1] || DATA.characters[c.n - 1], next = list[i + 1] || DATA.characters[c.n + 1];
   const rel = (c.related || []).map(r => BY[r]).filter(Boolean);
-  const facts = (c.facts || []).map(f => `<div class="fact"><div class="l">${esc(f[0])}</div><div class="v">${esc(f[1])}</div></div>`).join('');
-  const extra = (c.sections || []).map(s => `<section class="sec"><h2>${esc(s.title)}</h2>${(s.paras || []).map(p => `<p>${esc(p)}</p>`).join('')}${s.items ? `<ul>${s.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</section>`).join('');
+  REFS = [];
+  const fx = f => /المراجع/.test(f[0]) ? esc(f[1]) : cite(f[1]);
+  const facts = (c.facts || []).map(f => `<div class="fact"><div class="l">${esc(f[0])}</div><div class="v">${fx(f)}</div></div>`).join('');
+  const extraF = () => (c.sections || []).map(s => `<section class="sec"><h2>${esc(s.title)}</h2>${(s.paras || []).map(p => `<p>${cite(p)}</p>`).join('')}${s.items ? `<ul>${s.items.map(x => `<li>${cite(x)}</li>`).join('')}</ul>` : ''}</section>`).join('');
   $app.innerHTML = header(false) + `<main class="wrap tn view" style="--h:${hue(c.era)}"><div class="col">
   <a class="back" href="#/">→ كل الشخصيات</a>
   <div class="ch-hero"><span class="big" aria-hidden="true">${esc(initial(c.name))}</span><div class="era-tag">${c.testament === 'nt' ? 'العهد الجديد' : 'العهد القديم'}${e.title ? ' · ' + esc(e.title) : ''}</div><h1>${esc(c.name)}</h1><span class="scr">${esc(c.books)}</span></div>
@@ -185,10 +277,11 @@ function renderChar(id) {
   <button class="act" id="rd" aria-pressed="${read.has(c.id)}">${read.has(c.id) ? '✓ قرأتها' : 'علّم كمقروءة'}</button>
   ${navigator.share ? '<button class="act" id="sh">مشاركة</button>' : ''}</div>
   ${facts ? `<section class="sec"><h2>بطاقة التعريف</h2><div class="facts">${facts}</div></section>` : ''}
-  ${(c.paras || []).length ? `<section class="sec"><h2>القصة</h2><div class="story">${c.paras.map(p => `<p>${esc(p)}</p>`).join('')}</div></section>` : ''}
-  ${(c.events || []).length ? `<section class="sec"><h2>أهم الأحداث</h2><ol class="tl">${c.events.map((x, k) => `<li data-n="${ar(k + 1)}">${esc(x)}</li>`).join('')}</ol></section>` : ''}
-  ${c.lesson ? `<section class="sec"><div class="lesson"><div class="l">الدرس والتطبيق</div>${esc(c.lesson)}</div></section>` : ''}
-  ${extra}
+  ${(c.paras || []).length ? `<section class="sec"><h2>القصة</h2><div class="story">${c.paras.map(p => `<p>${cite(p)}</p>`).join('')}</div></section>` : ''}
+  ${(c.events || []).length ? `<section class="sec"><h2>أهم الأحداث</h2><ol class="tl">${c.events.map((x, k) => `<li data-n="${ar(k + 1)}">${cite(x)}</li>`).join('')}</ol></section>` : ''}
+  ${c.lesson ? `<section class="sec"><div class="lesson"><div class="l">الدرس والتطبيق</div>${cite(c.lesson)}</div></section>` : ''}
+  ${extraF()}
+  ${refList()}
   ${rel.length ? `<section class="sec"><h2>شخصيات مرتبطة</h2><div class="rel">${rel.map(r => `<a href="#/c/${r.id}">${av(r)}${esc(r.name)}</a>`).join('')}</div></section>` : ''}
   <nav class="pn" aria-label="التنقل">${prev ? `<a href="#/c/${prev.id}"><small>→ السابق</small><b>${esc(prev.name)}</b></a>` : '<span></span>'}${next ? `<a class="nx" href="#/c/${next.id}"><small>التالي ←</small><b>${esc(next.name)}</b></a>` : '<span></span>'}</nav>
   </div></main>`;

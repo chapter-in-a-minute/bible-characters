@@ -1,5 +1,5 @@
 // Service worker: يخزّن التطبيق كله عند أول فتح ليعمل بدون إنترنت.
-const BUILD = '4d3b44e379f5';
+const BUILD = '30b5c0271bb3';
 const CACHE = 'bcx-' + BUILD;
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'data/characters.json', 'fonts/naskh.woff', 'fonts/kufi.woff',
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
     const c = await caches.open(CACHE);
     const hit = await c.match(r, {ignoreSearch: true});
     if (hit) return hit;
-    try { return await fetch(r); }
+    try { const res = await fetch(r); if (res.ok && /\/data\/bible\//.test(r.url)) c.put(r, res.clone()); return res; }
     catch (_) { return (r.mode === 'navigate' && await c.match('index.html')) || Response.error(); }
   })());
 });

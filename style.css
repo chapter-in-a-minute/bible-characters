@@ -126,3 +126,23 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 @media print{.top,.acts,.pn,.bar,.back{display:none}body{background:#fff}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:359px){.logo{font-size:12px}.tbtn{min-width:36px;font-size:14px}.top .row{gap:5px}}
+
+/* مراجع: أرقام علوية وقائمة نهاية الصفحة */
+sup.rn{font-size:.62em;line-height:0;vertical-align:super;margin:0 2px;font-family:var(--head)}
+.rb{font:inherit;color:var(--et);background:none;border:0;padding:0;cursor:pointer}
+sup.rn .rb{font-weight:800;padding:2px 4px;min-width:20px;min-height:20px;border-radius:6px;text-decoration:underline;text-underline-offset:2px}
+sup.rn .rb:focus-visible,.rl-b:focus-visible{outline:2px solid var(--e2);outline-offset:2px}
+.refs h2{font-size:calc(19px*var(--z))}
+.rl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rl li{position:relative;padding:8px 38px 8px 0;font-size:calc(16px*var(--z));line-height:1.9;border-bottom:1px solid var(--line)}
+.rl li::before{content:attr(data-n);position:absolute;right:0;top:9px;width:28px;text-align:center;font-family:var(--head);font-weight:700;color:var(--et)}
+.rl-b{text-align:start;font-size:inherit;text-decoration:underline;text-underline-offset:3px;padding:2px 0;min-height:32px}
+.rpop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.rbox{background:var(--bg);color:var(--ink);width:100%;max-width:640px;max-height:80vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;outline:0;box-shadow:0 -8px 30px rgba(0,0,0,.3)}
+.rhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);font-family:var(--head);font-size:calc(17px*var(--z))}
+.rx{font-size:28px;line-height:1;min-width:44px;min-height:44px;border:0;background:none;color:inherit;cursor:pointer}
+.rbd{overflow:auto;padding:6px 18px 22px;font-size:calc(19px*var(--z));line-height:2.1}
+.rbd h3{font-family:var(--head);font-size:calc(15px*var(--z));color:var(--brand2);margin:14px 0 2px}
+.vs{margin:0}.vn{font-family:var(--head);font-size:.7em;color:var(--brand2);font-weight:700;margin-inline-end:6px;vertical-align:super}
+.rld,.rsrc{color:var(--ink2);font-size:calc(14px*var(--z))}
+@media(min-width:700px){.rpop{align-items:center}.rbox{border-radius:18px}}
