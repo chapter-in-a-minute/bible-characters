@@ -34,7 +34,7 @@ HTML = """<!doctype html>
 <body>
 <div id="app" aria-live="polite"></div>
 <noscript>يحتاج التطبيق إلى تفعيل جافاسكربت.</noscript>
-<script>window.BC = {{ title: '{title}', key: '{key}', data: '../data/{key}.json?v={v}', portraits: '../data/portraits.json?v={v}', charbooks: '../data/charbooks.json?v={v}', bible: '../data/bible/', img: '../' }};</script>
+<script>window.BC = {{ title: '{title}', key: '{key}', data: '../data/{key}.json?v={v}', lite: '../data/{key}-lite.json?v={v}', portraits: '../data/portraits.json?v={v}', charbooks: '../data/charbooks.json?v={v}', bible: '../data/bible/', img: '../' }};</script>
 <script>
 /* إصلاح ذاتي: إن لم يظهر التطبيق (نسخة قديمة محفوظة أو بيانات لم تُحمّل) نمسح الكاش والعامل ونعيد التحميل مرة واحدة. */
 (function(){{var tried=false;try{{tried=!!sessionStorage.getItem('bc-recover');}}catch(e){{}}
@@ -82,7 +82,7 @@ SW = """// Service worker: يخزّن التطبيق كله عند أول فتح
 const BUILD = '{build}';
 const CACHE = '{prefix}' + BUILD;
 const FILES = {files};
-const NET_FIRST = /\\/(app\\.js|style\\.css|data\\/({key}\\.json|portraits\\.json|charbooks\\.json))$/;
+const NET_FIRST = /\\/(app\\.js|style\\.css|data\\/({key}(-lite)?\\.json|portraits\\.json|charbooks\\.json))$/;
 self.addEventListener('install', e => {{ self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f =>
     c.add(new Request(f, {{cache: 'reload'}})).catch(() => null)))));
@@ -118,6 +118,9 @@ def main():
     portraits = json.load(open(D('data', 'portraits.json'), encoding='utf-8'))
     for key, title, short, desc, prefix in APPS:
         data = json.load(open(D('data', key + '.json'), encoding='utf-8'))
+        LITE = ('id', 'name', 'testament', 'era', 'books', 'related', 'aliases', 'gender')
+        lite = {'build': data.get('build'), 'eras': data['eras'], 'characters': [{k: c[k] for k in LITE if k in c} for c in data['characters']]}
+        json.dump(lite, open(D('data', key + '-lite.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         folder = D(key)
         os.makedirs(folder, exist_ok=True)
         build = 'p' + secrets.token_hex(6)
@@ -130,7 +133,7 @@ def main():
                  'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png',
                  'icons/favicon-48.png',
                  '../style.css?v=%s' % build, '../app.js?v=%s' % build,
-                 '../data/%s.json' % key, '../data/portraits.json', '../data/charbooks.json',
+                 '../data/%s-lite.json' % key, '../data/portraits.json', '../data/charbooks.json',
                  '../fonts/naskh.woff', '../fonts/kufi.woff']
         imgs = ['../img/%s.jpg' % c['id'] for c in data['characters'] if c['id'] in portraits]
         open(os.path.join(folder, 'sw.js'), 'w', encoding='utf-8').write(

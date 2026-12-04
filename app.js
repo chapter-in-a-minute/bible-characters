@@ -209,15 +209,14 @@ function recoverOnce() {
   return true;
 }
 const bust = u => u + (u.indexOf('?') < 0 ? '?' : '&') + '_=' + Date.now();
-async function load() {
-  let d;
-  try { d = await getJSON(DATA_URL); }
-  catch (e) { d = await getJSON(bust(DATA_URL)); }
-  DATA = d;
-  try { PORT = await getJSON(PORTRAITS_URL); } catch (_) { PORT = {}; }
-  try { CBOOKS = await getJSON(CBOOKS_URL); } catch (_) { CBOOKS = {}; }
+let FULL = false, FULLERR = false, PENDING = null;
+function setup() {
   DATA.characters.forEach((c, i) => { c.n = i; BY[c.id] = c; });
   DATA.eras.forEach(e => ERA[e.id] = e);
+  buildDocs();
+  buildNames();
+}
+function buildDocs() {
   DOCS = DATA.characters.map(c => ({
     c,
     name: norm(c.name), alias: norm((c.aliases || []).join(' ')), books: norm(c.books),
@@ -227,7 +226,37 @@ async function load() {
     extra: norm((c.sections || []).map(s => [s.title].concat(s.items || s.paras || []).join(' ')).join(' ')),
     era: norm((ERA[c.era] || {}).title)
   }));
-  buildNames();
+}
+async function getData(url) {
+  try { return await getJSON(url); } catch (e) { return await getJSON(bust(url)); }
+}
+async function load() {
+  const side = Promise.all([
+    getJSON(PORTRAITS_URL).then(x => { PORT = x; }, () => { PORT = {}; }),
+    getJSON(CBOOKS_URL).then(x => { CBOOKS = x; }, () => { CBOOKS = {}; })
+  ]);
+  if (CFG.lite) {
+    try { DATA = await getData(CFG.lite); }
+    catch (_) { DATA = null; }
+    if (DATA) { await side; setup(); return; }
+  }
+  DATA = await getData(DATA_URL);
+  FULL = true;
+  await side;
+  setup();
+}
+function startFull() {
+  if (FULL || !CFG.lite) return;
+  getData(DATA_URL).then(full => {
+    for (const f of full.characters) { const c = BY[f.id]; if (c) { const n = c.n; Object.assign(c, f); c.n = n; } }
+    FULL = true; FULLERR = false;
+    buildDocs();
+    if (PENDING) { const id = PENDING; PENDING = null; if (/^#\/c\//.test(location.hash)) renderChar(id); }
+    else if (query && document.getElementById('q')) renderHome(true);
+  }).catch(() => {
+    FULLERR = true;
+    if (PENDING) { const id = PENDING; PENDING = null; renderChar(id); }
+  });
 }
 
 function search(q) {
@@ -405,6 +434,12 @@ function wireHome() {
 function renderChar(id) {
   const c = BY[id];
   if (!c) { location.hash = '#/'; return; }
+  if (!FULL) {
+    PENDING = id;
+    $app.innerHTML = header(false) + (FULLERR ? '<div class="view"><div class="empty">تعذّر تحميل السيرة.<br><button id="retry">إعادة المحاولة</button></div></div>' : '<div class="view"><div class="empty">جارٍ تحميل السيرة…</div></div>');
+    const b = document.getElementById('retry'); if (b) b.onclick = () => { FULLERR = false; renderChar(id); startFull(); };
+    return;
+  }
   store.set('last', id);
   const e = ERA[c.era] || {}, list = DATA.characters.filter(x => x.era === c.era), i = list.indexOf(c);
   const prev = list[i - 1] || DATA.characters[c.n - 1], next = list[i + 1] || DATA.characters[c.n + 1];
@@ -580,7 +615,7 @@ $app.innerHTML = `<header class="top"><div class="wrap"><div class="row">
   <p class="kick">دليل الكتاب المقدس</p><h1>${esc(TITLE)}</h1>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس.</p>
 </div></section><main class="wrap"><div class="grid">${Array.from({length: 6}).map(() => '<div class="card sk" aria-hidden="true"><span class="sk-av"></span><span class="sk-l"></span><span class="sk-l s"></span></div>').join('')}</div></main></div>`;
-load().then(() => { route(); registerSW(); iosHint(); }).catch(() => {
+load().then(() => { route(); registerSW(); iosHint(); startFull(); }).catch(() => {
   if (recoverOnce()) { $app.innerHTML = '<div class="empty">جارٍ إصلاح النسخة المحفوظة…</div>'; return; }
   $app.innerHTML = '<div class="empty">تعذّر تحميل البيانات.<br><button id="retry">إعادة المحاولة</button></div>';
   const b = document.getElementById('retry'); if (b) b.onclick = () => location.reload();
