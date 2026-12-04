@@ -571,7 +571,15 @@ addEventListener('hashchange', route);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPrefs);
 
 applyPrefs();
-$app.innerHTML = '<div class="empty">جارٍ التحميل…</div>';
+/* هيكل فوري: الرأس والعنوان يظهران قبل وصول البيانات */
+$app.innerHTML = `<header class="top"><div class="wrap"><div class="row">
+  <a class="tbtn hub" href="/" aria-label="كل التطبيقات" style="text-decoration:none">المدخل</a>
+  <span class="logo">${esc(TITLE)}</span>
+  <button class="tbtn" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'}</button>
+</div></div></header><div class="view"><section class="hero"><div class="wrap">
+  <p class="kick">دليل الكتاب المقدس</p><h1>${esc(TITLE)}</h1>
+  <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس.</p>
+</div></section><main class="wrap"><div class="grid">${Array.from({length: 6}).map(() => '<div class="card sk" aria-hidden="true"><span class="sk-av"></span><span class="sk-l"></span><span class="sk-l s"></span></div>').join('')}</div></main></div>`;
 load().then(() => { route(); registerSW(); iosHint(); }).catch(() => {
   if (recoverOnce()) { $app.innerHTML = '<div class="empty">جارٍ إصلاح النسخة المحفوظة…</div>'; return; }
   $app.innerHTML = '<div class="empty">تعذّر تحميل البيانات.<br><button id="retry">إعادة المحاولة</button></div>';
