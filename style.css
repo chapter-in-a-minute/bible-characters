@@ -275,3 +275,12 @@ body.mo{background-color:var(--wash);background-attachment:fixed}
 .pt{display:block;width:100%;margin:0 0 14px;border-radius:22px;overflow:hidden;background:var(--es);box-shadow:var(--shadow)}
 .pt img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:top center}
 .ch-hero .cr{position:relative;display:block;margin-top:10px;font-size:calc(12px*var(--z));color:rgba(255,255,255,.8);text-decoration:none}
+
+/* landing picks */
+.picks{display:grid;gap:14px;margin:18px 0}
+.pick{display:block;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:20px 18px;box-shadow:var(--shadow);text-decoration:none;color:var(--ink)}
+.pick:active{transform:scale(.99)}
+.pick .pt{display:block;font-family:var(--head);font-weight:800;font-size:calc(19px*var(--z));color:var(--brand2);margin-bottom:6px}
+.pick .pd{display:block;color:var(--ink2);font-size:calc(14.5px*var(--z));line-height:1.8}
+a.chip{text-decoration:none;color:inherit;display:inline-block}
+.eh.as{cursor:default;width:100%;text-align:start}

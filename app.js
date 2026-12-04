@@ -8,7 +8,7 @@ const store = {
 let PORT = {}, DATA = null, BY = {}, ERA = {}, DOCS = [];
 let fav = new Set(store.get('fav', [])), read = new Set(store.get('read', []));
 let zoom = store.get('zoom', 1), theme = store.get('theme', 'auto');
-let filter = 'all', query = '', swReady = false;
+let filter = 'all', query = '', swReady = false, mode = store.get('homeMode', 'time');
 
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const ar = n => String(n).replace(/\d/g, d => AR[d]);
@@ -293,6 +293,14 @@ function homeBody() {
   }
   const list = DATA.characters.filter(passes);
   if (!list.length) return `<div class="empty">${filter === 'fav' ? 'لم تضف أي شخصية إلى المفضلة بعد.<br>افتح شخصية واضغط «★ مفضلة».' : 'لا توجد شخصيات هنا.'}</div>`;
+  if (mode === 'alpha') {
+    const an = n => n.replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/^\u0627\u0644/, '');
+    const sorted = [...list].sort((a, b) => an(a.name).localeCompare(an(b.name), 'ar'));
+    const groups = [];
+    sorted.forEach(c => { const l = an(c.name)[0]; const g = groups[groups.length - 1];
+      if (g && g.l === l) g.cs.push(c); else groups.push({ l, cs: [c] }); });
+    return groups.map(g => `<section class="era tn" style="--h:200"><h2 class="ehw"><span class="eh as"><span class="no">${esc(g.l)}</span><span class="eb"><small>${ar(g.cs.length)} ${g.cs.length > 10 ? 'شخصية' : g.cs.length > 2 ? 'شخصيات' : 'شخصيتان'}</small></span></span></h2><div class="grid">${g.cs.map(c => card(c)).join('')}</div></section>`).join('');
+  }
   let k = 0; const eraOpen = store.get('eras', {});
   return DATA.eras.map(e => {
     const cs = list.filter(c => c.era === e.id);
@@ -307,13 +315,29 @@ function filtersHtml() {
   const f = [['all', 'الكل'], ['ot', 'العهد القديم'], ['nt', 'العهد الجديد'], ['fav', '★ المفضلة'], ['unread', 'لم أقرأها']];
   return `<div class="filters" role="group" aria-label="تصفية">${f.map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join('')}</div>`;
 }
+function renderPick() {
+  document.body.className = ''; window.onscroll = null; query = ''; filter = 'all';
+  const n = DATA.characters.length;
+  $app.innerHTML = header(false) + `<div class="view"><section class="hero"><div class="wrap">
+  <p class="kick">دليل الكتاب المقدس</p><h1>شخصيات الكتاب</h1>
+  <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. اختر طريقة العرض:</p>
+  <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span><span class="pill ok" id="offl" ${swReady ? '' : 'hidden'}>جاهز بدون إنترنت</span></div></div></section><main class="wrap">
+  <div class="picks">
+  <a class="pick" href="#/time"><span class="pt">الشخصيات مرتبة زمنيًا</span><span class="pd">حسب عصور القصة، من الخليقة إلى الكنيسة الأولى</span></a>
+  <a class="pick" href="#/alpha"><span class="pt">الشخصيات مرتبة أبجديًا</span><span class="pd">كل الشخصيات حسب الحرف الأول من الاسم</span></a>
+  </div>
+  <p class="foot">يكبر الدليل مع استمرار البحث، وتُضاف الشخصيات الجديدة تلقائيًا عند التحديث.</p></main></div>`;
+  wireCommon();
+}
 function renderHome(keepFocus) {
   document.body.className = ''; window.onscroll = null;
+  store.set('homeMode', mode);
   const n = DATA.characters.length;
   $app.innerHTML = header(true) + `<div class="view"><section class="hero"><div class="wrap">
   <p class="kick">دليل الكتاب المقدس</p><h1>شخصيات الكتاب</h1>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. ابحث في الكل فورًا، وتنقّل بين الشخصيات المرتبطة.</p>
   <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span><span class="pill ok" id="offl" ${swReady ? '' : 'hidden'}>جاهز بدون إنترنت</span></div></div></section><main class="wrap">
+  <div class="filters" role="group" aria-label="طريقة العرض"><a class="chip" href="#/time" aria-pressed="${mode === 'time'}">الشخصيات مرتبة زمنيًا</a><a class="chip" href="#/alpha" aria-pressed="${mode === 'alpha'}">الشخصيات مرتبة أبجديًا</a></div>
   ${filtersHtml()}<div id="body">${homeBody()}</div>
   <p class="foot">يكبر الدليل مع استمرار البحث، وتُضاف الشخصيات الجديدة تلقائيًا عند التحديث.</p></main></div>`;
   wireCommon(); wireHome();
@@ -324,11 +348,11 @@ function wireHome() {
   q.addEventListener('input', () => {
     query = q.value; box.classList.toggle('has', !!query);
     document.getElementById('body').innerHTML = homeBody();
-    history.replaceState(null, '', query ? '#/s/' + encodeURIComponent(query) : '#/');
+    history.replaceState(null, '', query ? '#/s/' + encodeURIComponent(query) : '#/' + mode);
   });
   q.addEventListener('keydown', e => { if (e.key === 'Enter') q.blur(); });
   document.getElementById('body').addEventListener('click', ev => {
-    const b = ev.target.closest('.eh'); if (!b) return;
+    const b = ev.target.closest('.eh'); if (!b || b.classList.contains('as')) return;
     const s = b.closest('.era'), open = s.dataset.open === '0';
     if (open) s.removeAttribute('data-open'); else s.dataset.open = '0';
     b.setAttribute('aria-expanded', String(open));
@@ -391,7 +415,7 @@ function renderChar(id) {
   const sec = (key, title, inner, info) => `<section class="sec" id="s-${esc(key)}" data-sec="${esc(key)}"${secOpen[key] === false ? ' data-open="0"' : ''}><h2><button class="sech" aria-expanded="${secOpen[key] === false ? 'false' : 'true'}"><span class="st">${title}</span>${info ? `<small class="si">${info}</small>` : ''}<i class="chev" aria-hidden="true"></i></button></h2><div class="secb">${inner}</div></section>`;
   const extraF = () => (c.sections || []).map(s => sec('x-' + s.title, esc(s.title), (s.paras || []).map(p => `<p>${cite(p)}</p>`).join('') + (s.items ? `<ul>${s.items.map(x => `<li>${cite(x)}</li>`).join('')}</ul>` : ''))).join('');
   $app.innerHTML = header(false) + `<div class="prog" id="prog" aria-hidden="true"></div><main class="wrap tn view" style="--h:${hue(c.era)}"><div class="col">
-  <a class="back" href="#/">→ كل الشخصيات</a>
+  <a class="back" href="#/${store.get('homeMode', 'time')}">→ كل الشخصيات</a>
   ${PORT[c.id] ? `<figure class="pt"><img src="${PORT[c.id].f}" alt="${esc(c.name)}" width="880" height="440" loading="eager" decoding="async"></figure>` : ''}
   <div class="ch-hero">${PORT[c.id] ? '' : `<span class="big" aria-hidden="true">${esc(initial(c.name))}</span>`}<div class="era-tag">${c.testament === 'nt' ? 'العهد الجديد' : 'العهد القديم'}${e.title ? ' · ' + esc(e.title) : ''}</div><h1>${esc(c.name)}</h1><span class="scr">${esc(c.books)}</span>${PORT[c.id] && PORT[c.id].a && PORT[c.id].w ? `<a class="cr"${PORT[c.id].u ? ` href="${PORT[c.id].u}" target="_blank" rel="noopener"` : ''}>${esc(PORT[c.id].a)}، ${esc(PORT[c.id].w)}</a>` : ''}</div>
   <div class="acts"><button class="act" id="fv" aria-pressed="${fav.has(c.id)}">${fav.has(c.id) ? '★ في المفضلة' : '☆ مفضلة'}</button>
@@ -464,7 +488,9 @@ function route() {
   const h = decodeURIComponent(location.hash || '#/');
   let m;
   if ((m = h.match(/^#\/c\/(\w+)/))) renderChar(m[1]);
-  else { if ((m = h.match(/^#\/s\/(.*)/))) query = m[1]; else if (h === '#/' && !document.getElementById('q')) query = ''; renderHome(false); window.scrollTo(0, 0); }
+  else if (h === '#/time' || h === '#/alpha') { mode = h.slice(2); if (!document.getElementById('q')) query = ''; renderHome(false); window.scrollTo(0, 0); }
+  else if ((m = h.match(/^#\/s\/(.*)/))) { query = m[1]; renderHome(false); window.scrollTo(0, 0); }
+  else { renderPick(); window.scrollTo(0, 0); }
 }
 
 /* ---------- install / offline / update ---------- */
