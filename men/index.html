@@ -15,12 +15,29 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="رجال الكتاب">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="../style.css?v=pf54eba786389">
+<link rel="stylesheet" href="../style.css?v=p84b5ad1ea4d3">
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
 <noscript>يحتاج التطبيق إلى تفعيل جافاسكربت.</noscript>
-<script>window.BC = { title: 'رجال الكتاب', key: 'men', data: '../data/men.json', portraits: '../data/portraits.json', charbooks: '../data/charbooks.json', bible: '../data/bible/', img: '../' };</script>
-<script src="../app.js?v=pf54eba786389" defer></script>
+<script>window.BC = { title: 'رجال الكتاب', key: 'men', data: '../data/men.json?v=p84b5ad1ea4d3', portraits: '../data/portraits.json?v=p84b5ad1ea4d3', charbooks: '../data/charbooks.json?v=p84b5ad1ea4d3', bible: '../data/bible/', img: '../' };</script>
+<script>
+/* إصلاح ذاتي: إن لم يظهر التطبيق (نسخة قديمة محفوظة أو بيانات لم تُحمّل) نمسح الكاش والعامل ونعيد التحميل مرة واحدة. */
+(function(){var tried=false;try{tried=!!sessionStorage.getItem('bc-recover');}catch(e){}
+setTimeout(function(){
+  var a=document.getElementById('app');if(!a)return;
+  var t=a.textContent||'';
+  var ok=a.children.length>0&&t.indexOf('تعذّر')<0&&t.indexOf('جارٍ التحميل')<0;
+  if(ok||tried)return;
+  try{sessionStorage.setItem('bc-recover','1');}catch(e){}
+  a.innerHTML='<div class="empty">جارٍ إصلاح النسخة المحفوظة…</div>';
+  (async function(){
+    try{var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){return r.unregister();}));}catch(e){}
+    try{var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k);}));}catch(e){}
+    location.reload();
+  })();
+},5000);})();
+</script>
+<script src="../app.js?v=p84b5ad1ea4d3" defer></script>
 </body>
 </html>

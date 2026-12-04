@@ -34,7 +34,24 @@ HTML = """<!doctype html>
 <body>
 <div id="app" aria-live="polite"></div>
 <noscript>يحتاج التطبيق إلى تفعيل جافاسكربت.</noscript>
-<script>window.BC = {{ title: '{title}', key: '{key}', data: '../data/{key}.json', portraits: '../data/portraits.json', charbooks: '../data/charbooks.json', bible: '../data/bible/', img: '../' }};</script>
+<script>window.BC = {{ title: '{title}', key: '{key}', data: '../data/{key}.json?v={v}', portraits: '../data/portraits.json?v={v}', charbooks: '../data/charbooks.json?v={v}', bible: '../data/bible/', img: '../' }};</script>
+<script>
+/* إصلاح ذاتي: إن لم يظهر التطبيق (نسخة قديمة محفوظة أو بيانات لم تُحمّل) نمسح الكاش والعامل ونعيد التحميل مرة واحدة. */
+(function(){{var tried=false;try{{tried=!!sessionStorage.getItem('bc-recover');}}catch(e){{}}
+setTimeout(function(){{
+  var a=document.getElementById('app');if(!a)return;
+  var t=a.textContent||'';
+  var ok=a.children.length>0&&t.indexOf('تعذّر')<0&&t.indexOf('جارٍ التحميل')<0;
+  if(ok||tried)return;
+  try{{sessionStorage.setItem('bc-recover','1');}}catch(e){{}}
+  a.innerHTML='<div class="empty">جارٍ إصلاح النسخة المحفوظة…</div>';
+  (async function(){{
+    try{{var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){{return r.unregister();}}));}}catch(e){{}}
+    try{{var ks=await caches.keys();await Promise.all(ks.map(function(k){{return caches.delete(k);}}));}}catch(e){{}}
+    location.reload();
+  }})();
+}},5000);}})();
+</script>
 <script src="../app.js?v={v}" defer></script>
 </body>
 </html>
@@ -65,8 +82,10 @@ SW = """// Service worker: يخزّن التطبيق كله عند أول فتح
 const BUILD = '{build}';
 const CACHE = '{prefix}' + BUILD;
 const FILES = {files};
+const NET_FIRST = /\\/(app\\.js|style\\.css|data\\/({key}\\.json|portraits\\.json|charbooks\\.json))$/;
 self.addEventListener('install', e => {{ self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {{cache: 'reload'}})))));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f =>
+    c.add(new Request(f, {{cache: 'reload'}})).catch(() => null)))));
 }});
 self.addEventListener('activate', e => {{
   e.waitUntil((async () => {{
@@ -80,9 +99,15 @@ self.addEventListener('fetch', e => {{
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   e.respondWith((async () => {{
     const c = await caches.open(CACHE);
+    if (NET_FIRST.test(new URL(r.url).pathname)) {{
+      try {{ const res = await fetch(r, {{cache: 'no-cache'}}); if (res && res.ok) {{ c.put(r, res.clone()); return res; }} }} catch (_) {{}}
+      const h1 = await c.match(r, {{ignoreSearch: true}});
+      if (h1) return h1;
+      return (r.mode === 'navigate' && await c.match('index.html')) || Response.error();
+    }}
     const hit = await c.match(r, {{ignoreSearch: true}});
     if (hit) return hit;
-    try {{ const res = await fetch(r); if (res.ok && /\\/data\\/bible\\//.test(r.url)) c.put(r, res.clone()); return res; }}
+    try {{ const res = await fetch(r); if (res && res.ok && res.type === 'basic') c.put(r, res.clone()); return res; }}
     catch (_) {{ return (r.mode === 'navigate' && await c.match('index.html')) || Response.error(); }}
   }})());
 }});
@@ -108,9 +133,8 @@ def main():
                  '../data/%s.json' % key, '../data/portraits.json', '../data/charbooks.json',
                  '../fonts/naskh.woff', '../fonts/kufi.woff']
         imgs = ['../img/%s.jpg' % c['id'] for c in data['characters'] if c['id'] in portraits]
-        files += imgs
         open(os.path.join(folder, 'sw.js'), 'w', encoding='utf-8').write(
-            SW.format(build=build, prefix=prefix, files=json.dumps(files, ensure_ascii=False).replace('"', "'")))
+            SW.format(build=build, prefix=prefix, key=key, files=json.dumps(files, ensure_ascii=False).replace('"', "'")))
         print('%s: %d cards, %d images, BUILD %s' % (key, len(data['characters']), len(imgs), build))
 
 

@@ -20,6 +20,23 @@
 <body>
 <div id="app" aria-live="polite"></div>
 <noscript>يحتاج التطبيق إلى تفعيل جافاسكريبت.</noscript>
+<script>
+/* إصلاح ذاتي: إن لم يظهر التطبيق (نسخة قديمة محفوظة) نمسح الكاش والعامل ونعيد التحميل مرة واحدة. */
+(function(){var tried=false;try{tried=!!sessionStorage.getItem('bc-recover');}catch(e){}
+setTimeout(function(){
+  var a=document.getElementById('app');if(!a)return;
+  var t=a.textContent||'';
+  var ok=a.children.length>0&&t.indexOf('تعذّر')<0&&t.indexOf('جارٍ التحميل')<0;
+  if(ok||tried)return;
+  try{sessionStorage.setItem('bc-recover','1');}catch(e){}
+  a.innerHTML='<div class="empty">جارٍ إصلاح النسخة المحفوظة…</div>';
+  (async function(){
+    try{var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){return r.unregister();}));}catch(e){}
+    try{var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k);}));}catch(e){}
+    location.reload();
+  })();
+},5000);})();
+</script>
 <script src="app.js" defer></script>
 </body>
 </html>

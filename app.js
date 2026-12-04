@@ -194,11 +194,28 @@ const motif = id => (ES[id] ? ES[id][1] : 'dots');
 const initial = n => { const s = String(n).replace(/^ال/, '').replace(/^[^\u0621-\u064A]+/, ''); return s ? s[0] : '؟'; };
 const av = c => `<span class="av" aria-hidden="true">${esc(initial(c.name))}</span>`;
 
+async function getJSON(url) {
+  const r = await fetch(url, { cache: 'no-cache' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function recoverOnce() {
+  try { if (sessionStorage.getItem('bc-recover')) return false; sessionStorage.setItem('bc-recover', '1'); } catch (_) { return false; }
+  (async () => {
+    try { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } catch (_) {}
+    try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (_) {}
+    location.reload();
+  })();
+  return true;
+}
+const bust = u => u + (u.indexOf('?') < 0 ? '?' : '&') + '_=' + Date.now();
 async function load() {
-  const r = await fetch(DATA_URL);
-  DATA = await r.json();
-  try { PORT = await (await fetch(PORTRAITS_URL)).json(); } catch (_) { PORT = {}; }
-  try { CBOOKS = await (await fetch(CBOOKS_URL)).json(); } catch (_) { CBOOKS = {}; }
+  let d;
+  try { d = await getJSON(DATA_URL); }
+  catch (e) { d = await getJSON(bust(DATA_URL)); }
+  DATA = d;
+  try { PORT = await getJSON(PORTRAITS_URL); } catch (_) { PORT = {}; }
+  try { CBOOKS = await getJSON(CBOOKS_URL); } catch (_) { CBOOKS = {}; }
   DATA.characters.forEach((c, i) => { c.n = i; BY[c.id] = c; });
   DATA.eras.forEach(e => ERA[e.id] = e);
   DOCS = DATA.characters.map(c => ({
@@ -526,7 +543,7 @@ function markReady() { swReady = true; const o = document.getElementById('offl')
 async function registerSW() {
   if (!('serviceWorker' in navigator)) return;
   try {
-    const reg = await navigator.serviceWorker.register('sw.js');
+    const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
     if (navigator.serviceWorker.controller) markReady();
     navigator.serviceWorker.ready.then(markReady);
     const offer = w => { const b = banner('<span>يوجد تحديث للتطبيق.</span><button id="up">تحديث الآن</button>', 'ubar'); b.querySelector('#up').onclick = () => w.postMessage('skip'); };
@@ -543,5 +560,9 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPre
 
 applyPrefs();
 $app.innerHTML = '<div class="empty">جارٍ التحميل…</div>';
-load().then(() => { route(); registerSW(); iosHint(); }).catch(() => { $app.innerHTML = '<div class="empty">تعذّر تحميل البيانات. افتح التطبيق مرة واحدة مع الإنترنت.</div>'; });
+load().then(() => { route(); registerSW(); iosHint(); }).catch(() => {
+  if (recoverOnce()) { $app.innerHTML = '<div class="empty">جارٍ إصلاح النسخة المحفوظة…</div>'; return; }
+  $app.innerHTML = '<div class="empty">تعذّر تحميل البيانات.<br><button id="retry">إعادة المحاولة</button></div>';
+  const b = document.getElementById('retry'); if (b) b.onclick = () => location.reload();
+});
 })();

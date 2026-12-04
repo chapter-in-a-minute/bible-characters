@@ -15,12 +15,29 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="نساء الكتاب">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="../style.css?v=p803c572235d7">
+<link rel="stylesheet" href="../style.css?v=p9a48715be66b">
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
 <noscript>يحتاج التطبيق إلى تفعيل جافاسكربت.</noscript>
-<script>window.BC = { title: 'نساء الكتاب', key: 'women', data: '../data/women.json', portraits: '../data/portraits.json', charbooks: '../data/charbooks.json', bible: '../data/bible/', img: '../' };</script>
-<script src="../app.js?v=p803c572235d7" defer></script>
+<script>window.BC = { title: 'نساء الكتاب', key: 'women', data: '../data/women.json?v=p9a48715be66b', portraits: '../data/portraits.json?v=p9a48715be66b', charbooks: '../data/charbooks.json?v=p9a48715be66b', bible: '../data/bible/', img: '../' };</script>
+<script>
+/* إصلاح ذاتي: إن لم يظهر التطبيق (نسخة قديمة محفوظة أو بيانات لم تُحمّل) نمسح الكاش والعامل ونعيد التحميل مرة واحدة. */
+(function(){var tried=false;try{tried=!!sessionStorage.getItem('bc-recover');}catch(e){}
+setTimeout(function(){
+  var a=document.getElementById('app');if(!a)return;
+  var t=a.textContent||'';
+  var ok=a.children.length>0&&t.indexOf('تعذّر')<0&&t.indexOf('جارٍ التحميل')<0;
+  if(ok||tried)return;
+  try{sessionStorage.setItem('bc-recover','1');}catch(e){}
+  a.innerHTML='<div class="empty">جارٍ إصلاح النسخة المحفوظة…</div>';
+  (async function(){
+    try{var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){return r.unregister();}));}catch(e){}
+    try{var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k);}));}catch(e){}
+    location.reload();
+  })();
+},5000);})();
+</script>
+<script src="../app.js?v=p9a48715be66b" defer></script>
 </body>
 </html>
