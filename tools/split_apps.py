@@ -29,13 +29,13 @@ HTML = """<!doctype html>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="{title}">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v={v}">
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
 <noscript>يحتاج التطبيق إلى تفعيل جافاسكربت.</noscript>
 <script>window.BC = {{ title: '{title}', key: '{key}', data: '../data/{key}.json', portraits: '../data/portraits.json', charbooks: '../data/charbooks.json', bible: '../data/bible/', img: '../' }};</script>
-<script src="../app.js" defer></script>
+<script src="../app.js?v={v}" defer></script>
 </body>
 </html>
 """
@@ -95,20 +95,20 @@ def main():
         data = json.load(open(D('data', key + '.json'), encoding='utf-8'))
         folder = D(key)
         os.makedirs(folder, exist_ok=True)
+        build = 'p' + secrets.token_hex(6)
         open(os.path.join(folder, 'index.html'), 'w', encoding='utf-8').write(
-            HTML.format(title=title, desc=desc, key=key))
+            HTML.format(title=title, desc=desc, key=key, v=build))
         open(os.path.join(folder, 'manifest.webmanifest'), 'w', encoding='utf-8').write(
             MANIFEST.format(title=title, short=short, desc=desc))
         files = ['./', 'index.html', 'manifest.webmanifest',
                  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
                  'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png',
                  'icons/favicon-48.png',
-                 '../style.css', '../app.js',
+                 '../style.css?v=%s' % build, '../app.js?v=%s' % build,
                  '../data/%s.json' % key, '../data/portraits.json', '../data/charbooks.json',
                  '../fonts/naskh.woff', '../fonts/kufi.woff']
         imgs = ['../img/%s.jpg' % c['id'] for c in data['characters'] if c['id'] in portraits]
         files += imgs
-        build = 'p' + secrets.token_hex(6)
         open(os.path.join(folder, 'sw.js'), 'w', encoding='utf-8').write(
             SW.format(build=build, prefix=prefix, files=json.dumps(files, ensure_ascii=False).replace('"', "'")))
         print('%s: %d cards, %d images, BUILD %s' % (key, len(data['characters']), len(imgs), build))
