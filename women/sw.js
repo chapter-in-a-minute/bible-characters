@@ -1,7 +1,7 @@
 // Service worker: يخزّن التطبيق كله عند أول فتح ليعمل بدون إنترنت.
-const BUILD = 'pc30301dd80e0';
+const BUILD = 'paaf44c5a51c4';
 const CACHE = 'bcw-' + BUILD;
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-48.png', '../style.css?v=pc30301dd80e0', '../app.js?v=pc30301dd80e0', '../data/women-lite.json', '../data/portraits.json', '../data/charbooks.json', '../fonts/naskh.woff', '../fonts/kufi.woff'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-48.png', '../style.css?v=paaf44c5a51c4', '../app.js?v=paaf44c5a51c4', '../data/women-lite.json', '../data/portraits.json', '../data/charbooks.json', '../fonts/naskh.woff', '../fonts/kufi.woff'];
 const NET_FIRST = /\/(app\.js|style\.css|data\/(women(-lite)?\.json|portraits\.json|charbooks\.json))$/;
 self.addEventListener('install', e => { self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f =>
