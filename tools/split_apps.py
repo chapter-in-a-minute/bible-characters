@@ -3,7 +3,7 @@
 Run after tools/build.py. Writes index.html, manifest.webmanifest and sw.js for each,
 with a fresh BUILD and a precache list covering only that set's portraits.
 """
-import json, os, secrets
+import json, os, secrets, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = lambda *p: os.path.join(ROOT, *p)
@@ -34,7 +34,7 @@ HTML = """<!doctype html>
 <body>
 <div id="app" aria-live="polite"></div>
 <noscript>يحتاج التطبيق إلى تفعيل جافاسكربت.</noscript>
-<script>window.BC = {{ title: '{title}', key: '{key}', data: '../data/{key}.json?v={v}', lite: '../data/{key}-lite.json?v={v}', portraits: '../data/portraits.json?v={v}', charbooks: '../data/charbooks.json?v={v}', bible: '../data/bible/', img: '../' }};</script>
+<script>window.BC = {{ title: '{title}', key: '{key}', data: '../data/{key}.json?v={v}', lite: '../data/{key}-lite.json?v={v}', portraits: '../data/portraits.json?v={v}', charbooks: '../data/charbooks.json?v={v}', bible: '../data/bible/', chars: '../data/k/{key}/{v}/', nchunks: {nch}, img: '../' }};</script>
 <script>
 /* إصلاح ذاتي: إن لم يظهر التطبيق (نسخة قديمة محفوظة أو بيانات لم تُحمّل) نمسح الكاش والعامل ونعيد التحميل مرة واحدة. */
 (function(){{var tried=false;try{{tried=!!sessionStorage.getItem('bc-recover');}}catch(e){{}}
@@ -124,8 +124,18 @@ def main():
         folder = D(key)
         os.makedirs(folder, exist_ok=True)
         build = 'p' + secrets.token_hex(6)
+        # per-character files (open one person) and 20-person chunks (idle background fetch for search)
+        kd = D('data', 'k', key)
+        shutil.rmtree(kd, ignore_errors=True)
+        cd = os.path.join(kd, build); os.makedirs(cd)
+        dump = lambda path, o: json.dump(o, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        chars = data['characters']
+        for c in chars: dump(os.path.join(cd, c['id'] + '.json'), c)
+        nch = 0
+        for i in range(0, len(chars), 20):
+            dump(os.path.join(cd, 'chunk%d.json' % nch), chars[i:i + 20]); nch += 1
         open(os.path.join(folder, 'index.html'), 'w', encoding='utf-8').write(
-            HTML.format(title=title, desc=desc, key=key, v=build))
+            HTML.format(title=title, desc=desc, key=key, v=build, nch=nch))
         open(os.path.join(folder, 'manifest.webmanifest'), 'w', encoding='utf-8').write(
             MANIFEST.format(title=title, short=short, desc=desc))
         files = ['./', 'index.html', 'manifest.webmanifest',

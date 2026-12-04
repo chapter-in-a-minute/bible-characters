@@ -245,18 +245,38 @@ async function load() {
   await side;
   setup();
 }
+const mergeChar = f => { const c = BY[f.id]; if (c) { const n = c.n; Object.assign(c, f); c.n = n; c._f = 1; } return c; };
+async function fetchRetry(url, tries) {
+  for (let k = 0; k < tries; k++) {
+    try { const r = await fetch(url); if (r.ok) return await r.json(); } catch (_) {}
+    await new Promise(z => setTimeout(z, 800 * (k + 1)));
+  }
+  throw new Error('net');
+}
+function loadChar(id) {
+  if (!CFG.chars) return Promise.reject(new Error('nochars'));
+  return fetchRetry(CFG.chars + id + '.json', 3).then(mergeChar);
+}
+let bgStarted = false; const FAILED = {};
 function startFull() {
-  if (FULL || !CFG.lite) return;
-  getData(DATA_URL).then(full => {
-    for (const f of full.characters) { const c = BY[f.id]; if (c) { const n = c.n; Object.assign(c, f); c.n = n; } }
-    FULL = true; FULLERR = false;
-    buildDocs();
-    if (PENDING) { const id = PENDING; PENDING = null; if (/^#\/c\//.test(location.hash)) renderChar(id); }
-    else if (query && document.getElementById('q')) renderHome(true);
-  }).catch(() => {
-    FULLERR = true;
-    if (PENDING) { const id = PENDING; PENDING = null; renderChar(id); }
-  });
+  if (FULL || bgStarted || !CFG.lite) return;
+  bgStarted = true;
+  const run = async () => {
+    try {
+      if (CFG.chars && CFG.nchunks) {
+        for (let i = 0; i < CFG.nchunks; i++) {
+          const part = await fetchRetry(CFG.chars + 'chunk' + i + '.json', 3);
+          part.forEach(mergeChar); buildDocs();
+          await new Promise(z => setTimeout(z, 1500));
+        }
+      } else {
+        const full = await getData(DATA_URL); full.characters.forEach(mergeChar); buildDocs();
+      }
+      FULL = true;
+      if (query && document.getElementById('q')) renderHome(true);
+    } catch (_) { bgStarted = false; }
+  };
+  setTimeout(() => { (window.requestIdleCallback || (f => setTimeout(f, 0)))(run); }, 6000);
 }
 
 function search(q) {
@@ -434,10 +454,12 @@ function wireHome() {
 function renderChar(id) {
   const c = BY[id];
   if (!c) { location.hash = '#/'; return; }
-  if (!FULL) {
+  if (!FULL && !c._f) {
     PENDING = id;
+    FULLERR = !!FAILED[id];
+    if (!FULLERR) loadChar(id).then(() => { PENDING = null; if (location.hash === '#/c/' + id) renderChar(id); }).catch(() => { FAILED[id] = 1; if (location.hash === '#/c/' + id) renderChar(id); });
     $app.innerHTML = header(false) + (FULLERR ? '<div class="view"><div class="empty">تعذّر تحميل السيرة.<br><button id="retry">إعادة المحاولة</button></div></div>' : '<div class="view"><div class="empty">جارٍ تحميل السيرة…</div></div>');
-    const b = document.getElementById('retry'); if (b) b.onclick = () => { FULLERR = false; renderChar(id); startFull(); };
+    const b = document.getElementById('retry'); if (b) b.onclick = () => { FAILED[id] = 0; FULLERR = false; renderChar(id); };
     return;
   }
   store.set('last', id);
