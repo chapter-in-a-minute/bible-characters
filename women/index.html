@@ -15,12 +15,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="نساء الكتاب">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="../style.css?v=pa8a69302f7be">
+<link rel="stylesheet" href="../style.css?v=p01172d0964ae">
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
 <noscript>يحتاج التطبيق إلى تفعيل جافاسكربت.</noscript>
-<script>window.BC = { title: 'نساء الكتاب', key: 'women', data: '../data/women.json?v=pa8a69302f7be', portraits: '../data/portraits.json?v=pa8a69302f7be', charbooks: '../data/charbooks.json?v=pa8a69302f7be', bible: '../data/bible/', img: '../' };</script>
+<script>window.BC = { title: 'نساء الكتاب', key: 'women', data: '../data/women.json?v=p01172d0964ae', portraits: '../data/portraits.json?v=p01172d0964ae', charbooks: '../data/charbooks.json?v=p01172d0964ae', bible: '../data/bible/', img: '../' };</script>
 <script>
 /* إصلاح ذاتي: إن لم يظهر التطبيق (نسخة قديمة محفوظة أو بيانات لم تُحمّل) نمسح الكاش والعامل ونعيد التحميل مرة واحدة. */
 (function(){var tried=false;try{tried=!!sessionStorage.getItem('bc-recover');}catch(e){}
@@ -36,8 +36,8 @@ setTimeout(function(){
     try{var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k);}));}catch(e){}
     location.reload();
   })();
-},5000);})();
+},20000);})();
 </script>
-<script src="../app.js?v=pa8a69302f7be" defer></script>
+<script src="../app.js?v=p01172d0964ae" defer></script>
 </body>
 </html>

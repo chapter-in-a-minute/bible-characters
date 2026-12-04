@@ -50,7 +50,7 @@ setTimeout(function(){{
     try{{var ks=await caches.keys();await Promise.all(ks.map(function(k){{return caches.delete(k);}}));}}catch(e){{}}
     location.reload();
   }})();
-}},5000);}})();
+}},20000);}})();
 </script>
 <script src="../app.js?v={v}" defer></script>
 </body>
