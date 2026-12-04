@@ -1,9 +1,17 @@
 (() => {
 'use strict';
+const CFG = window.BC || {};
+const TITLE = CFG.title || 'شخصيات الكتاب';
+const DATA_URL = CFG.data || 'data/characters.json';
+const PORTRAITS_URL = CFG.portraits || 'data/portraits.json';
+const CBOOKS_URL = CFG.charbooks || 'data/charbooks.json';
+const BIBLE_BASE = CFG.bible || 'data/bible/';
+const IMG_BASE = CFG.img || '';
+const SK = 'bcx.' + (CFG.key ? CFG.key + '.' : '');
 const $app = document.getElementById('app');
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('bcx.' + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
-  set(k, v) { try { localStorage.setItem('bcx.' + k, JSON.stringify(v)); } catch (_) {} }
+  get(k, d) { try { const v = localStorage.getItem(SK + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
+  set(k, v) { try { localStorage.setItem(SK + k, JSON.stringify(v)); } catch (_) {} }
 };
 let PORT = {}, DATA = null, BY = {}, ERA = {}, DOCS = [], CBOOKS = {};
 let fav = new Set(store.get('fav', [])), read = new Set(store.get('read', []));
@@ -49,7 +57,7 @@ const isCite = s => parseRef(s) || /[٠-٩]+ ?: ?[٠-٩]/.test(s) || /القمص
 const BIB = {};
 async function bookData(b) {
   if (BIB[b]) return BIB[b];
-  try { BIB[b] = await (await fetch('data/bible/' + b + '.json')).json(); } catch (_) { BIB[b] = null; }
+  try { BIB[b] = await (await fetch(BIBLE_BASE + b + '.json')).json(); } catch (_) { BIB[b] = null; }
   return BIB[b];
 }
 const SRC_RE = /ملطي|كلاين|Klein|قاموس|معجم|سيفاريا|BDB|Strong|سترونغ|بايبل هاب|الأنبا تكلا|شنود|الكرازة|spsa|stmaryztn|popeshen|تفسير|القمص|الموقع|موقع|محاضرة|عظة|كتاب|مقال|بحث آلي|الفيديو|مطبعة|ملخص/;
@@ -187,10 +195,10 @@ const initial = n => { const s = String(n).replace(/^ال/, '').replace(/^[^\u06
 const av = c => `<span class="av" aria-hidden="true">${esc(initial(c.name))}</span>`;
 
 async function load() {
-  const r = await fetch('data/characters.json');
+  const r = await fetch(DATA_URL);
   DATA = await r.json();
-  try { PORT = await (await fetch('data/portraits.json')).json(); } catch (_) { PORT = {}; }
-  try { CBOOKS = await (await fetch('data/charbooks.json')).json(); } catch (_) { CBOOKS = {}; }
+  try { PORT = await (await fetch(PORTRAITS_URL)).json(); } catch (_) { PORT = {}; }
+  try { CBOOKS = await (await fetch(CBOOKS_URL)).json(); } catch (_) { CBOOKS = {}; }
   DATA.characters.forEach((c, i) => { c.n = i; BY[c.id] = c; });
   DATA.eras.forEach(e => ERA[e.id] = e);
   DOCS = DATA.characters.map(c => ({
@@ -256,7 +264,7 @@ function header(withSearch) {
   return `<header class="top"><div class="wrap">
   <div class="row">
     <a class="tbtn hub" href="/" aria-label="كل التطبيقات" style="text-decoration:none">المدخل</a>
-    <button class="logo" data-go="#/" aria-label="الرئيسية">شخصيات الكتاب</button>
+    <button class="logo" data-go="#/" aria-label="الرئيسية">${esc(TITLE)}</button>
     <button class="tbtn" data-z="-1" aria-label="تصغير الخط">أ−</button>
     <button class="tbtn" data-z="1" aria-label="تكبير الخط">أ+</button>
     <button class="tbtn" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'}</button>
@@ -320,7 +328,7 @@ function renderPick() {
   document.body.className = ''; window.onscroll = null; query = ''; filter = 'all';
   const n = DATA.characters.length;
   $app.innerHTML = header(false) + `<div class="view"><section class="hero"><div class="wrap">
-  <p class="kick">دليل الكتاب المقدس</p><h1>شخصيات الكتاب</h1>
+  <p class="kick">دليل الكتاب المقدس</p><h1>${esc(TITLE)}</h1>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. اختر طريقة العرض:</p>
   <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span><span class="pill ok" id="offl" ${swReady ? '' : 'hidden'}>جاهز بدون إنترنت</span></div></div></section><main class="wrap">
   <div class="picks">
@@ -335,7 +343,7 @@ function renderHome(keepFocus) {
   store.set('homeMode', mode);
   const n = DATA.characters.length;
   $app.innerHTML = header(true) + `<div class="view"><section class="hero"><div class="wrap">
-  <p class="kick">دليل الكتاب المقدس</p><h1>شخصيات الكتاب</h1>
+  <p class="kick">دليل الكتاب المقدس</p><h1>${esc(TITLE)}</h1>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. ابحث في الكل فورًا، وتنقّل بين الشخصيات المرتبطة.</p>
   <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span><span class="pill ok" id="offl" ${swReady ? '' : 'hidden'}>جاهز بدون إنترنت</span></div></div></section><main class="wrap">
   <div class="filters" role="group" aria-label="طريقة العرض"><a class="chip" href="#/time" aria-pressed="${mode === 'time'}">الشخصيات مرتبة زمنيًا</a><a class="chip" href="#/alpha" aria-pressed="${mode === 'alpha'}">الشخصيات مرتبة أبجديًا</a></div>
@@ -417,7 +425,7 @@ function renderChar(id) {
   const extraF = () => (c.sections || []).map(s => sec('x-' + s.title, esc(s.title), (s.paras || []).map(p => `<p>${cite(p)}</p>`).join('') + (s.items ? `<ul>${s.items.map(x => `<li>${cite(x)}</li>`).join('')}</ul>` : ''))).join('');
   $app.innerHTML = header(false) + `<div class="prog" id="prog" aria-hidden="true"></div><main class="wrap tn view" style="--h:${hue(c.era)}"><div class="col">
   <a class="back" href="#/${store.get('homeMode', 'time')}">→ كل الشخصيات</a>
-  ${PORT[c.id] ? `<figure class="pt"><img src="${PORT[c.id].f}" alt="${esc(c.name)}" width="880" height="440" loading="eager" decoding="async"></figure>` : ''}
+  ${PORT[c.id] ? `<figure class="pt"><img src="${IMG_BASE + PORT[c.id].f}" alt="${esc(c.name)}" width="880" height="440" loading="eager" decoding="async"></figure>` : ''}
   <div class="ch-hero">${PORT[c.id] ? '' : `<span class="big" aria-hidden="true">${esc(initial(c.name))}</span>`}<div class="era-tag">${c.testament === 'nt' ? 'العهد الجديد' : 'العهد القديم'}${e.title ? ' · ' + esc(e.title) : ''}</div><h1>${esc(c.name)}</h1><span class="scr">${esc(c.books)}</span>${(CBOOKS[c.id] || []).length ? `<span class="cbl">${CBOOKS[c.id].map(([bid, lbl]) => `<a class="cbchip" href="/chapter/#/b/${bid}">${esc(lbl)}</a>`).join('')}</span>` : ''}${PORT[c.id] && PORT[c.id].a && PORT[c.id].w ? `<a class="cr"${PORT[c.id].u ? ` href="${PORT[c.id].u}" target="_blank" rel="noopener"` : ''}>${esc(PORT[c.id].a)}، ${esc(PORT[c.id].w)}</a>` : ''}</div>
   <div class="acts"><button class="act" id="fv" aria-pressed="${fav.has(c.id)}">${fav.has(c.id) ? '★ في المفضلة' : '☆ مفضلة'}</button>
   <button class="act" id="rd" aria-pressed="${read.has(c.id)}">${read.has(c.id) ? '✓ قرأتها' : 'علّم كمقروءة'}</button>
@@ -436,7 +444,7 @@ function renderChar(id) {
   wireCommon();
   document.getElementById('fv').onclick = () => { fav.has(id) ? fav.delete(id) : fav.add(id); store.set('fav', [...fav]); renderChar(id); };
   document.getElementById('rd').onclick = () => { read.has(id) ? read.delete(id) : read.add(id); store.set('read', [...read]); renderChar(id); };
-  const sh = document.getElementById('sh'); if (sh) sh.onclick = () => navigator.share({title: c.name, text: c.name + ' | شخصيات الكتاب', url: location.href.split('#')[0] + '#/c/' + id}).catch(() => {});
+  const sh = document.getElementById('sh'); if (sh) sh.onclick = () => navigator.share({title: c.name, text: c.name + ' | ' + TITLE, url: location.href.split('#')[0] + '#/c/' + id}).catch(() => {});
   window.scrollTo(0, 0);
   /* لون العصر وخلفيته على الصفحة كلها */
   document.documentElement.style.setProperty('--top', (document.querySelector('.top').offsetHeight - 1) + 'px'); document.body.className = 'mo mo-' + motif(c.era); document.body.style.setProperty('--h', hue(c.era));

@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Regenerate the two split apps (men/, women/) from data/men.json, data/women.json.
+Run after tools/build.py. Writes index.html, manifest.webmanifest and sw.js for each,
+with a fresh BUILD and a precache list covering only that set's portraits.
+"""
+import json, os, secrets
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = lambda *p: os.path.join(ROOT, *p)
+APPS = [
+    ('men', 'رجال الكتاب', 'رجال', 'دليل تفاعلي لرجال الكتاب: بحث فوري، سيرة كل شخصية، ومراجعها. يعمل بدون إنترنت.', 'bcm-'),
+    ('women', 'نساء الكتاب', 'نساء', 'دليل تفاعلي لنساء الكتاب: بحث فوري، سيرة كل شخصية، ومراجعها. يعمل بدون إنترنت.', 'bcw-'),
+]
+
+HTML = """<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="theme-color" content="#0e3440">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-16.png" sizes="16x16">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{title}">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<noscript>يحتاج التطبيق إلى تفعيل جافاسكربت.</noscript>
+<script>window.BC = {{ title: '{title}', key: '{key}', data: '../data/{key}.json', portraits: '../data/portraits.json', charbooks: '../data/charbooks.json', bible: '../data/bible/', img: '../' }};</script>
+<script src="../app.js" defer></script>
+</body>
+</html>
+"""
+
+MANIFEST = """{{
+  "name": "{title}",
+  "short_name": "{short}",
+  "description": "{desc}",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f1e7",
+  "theme_color": "#0e3440",
+  "icons": [
+    {{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}},
+    {{"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}},
+    {{"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}}
+  ]
+}}
+"""
+
+SW = """// Service worker: يخزّن التطبيق كله عند أول فتح ليعمل بدون إنترنت.
+const BUILD = '{build}';
+const CACHE = '{prefix}' + BUILD;
+const FILES = {files};
+self.addEventListener('install', e => {{ self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {{cache: 'reload'}})))));
+}});
+self.addEventListener('activate', e => {{
+  e.waitUntil((async () => {{
+    for (const k of await caches.keys()) if (k.startsWith('{prefix}') && k !== CACHE) await caches.delete(k);
+    await self.clients.claim();
+  }})());
+}});
+self.addEventListener('message', e => {{ if (e.data === 'skip') self.skipWaiting(); }});
+self.addEventListener('fetch', e => {{
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  e.respondWith((async () => {{
+    const c = await caches.open(CACHE);
+    const hit = await c.match(r, {{ignoreSearch: true}});
+    if (hit) return hit;
+    try {{ const res = await fetch(r); if (res.ok && /\\/data\\/bible\\//.test(r.url)) c.put(r, res.clone()); return res; }}
+    catch (_) {{ return (r.mode === 'navigate' && await c.match('index.html')) || Response.error(); }}
+  }})());
+}});
+"""
+
+
+def main():
+    portraits = json.load(open(D('data', 'portraits.json'), encoding='utf-8'))
+    for key, title, short, desc, prefix in APPS:
+        data = json.load(open(D('data', key + '.json'), encoding='utf-8'))
+        folder = D(key)
+        os.makedirs(folder, exist_ok=True)
+        open(os.path.join(folder, 'index.html'), 'w', encoding='utf-8').write(
+            HTML.format(title=title, desc=desc, key=key))
+        open(os.path.join(folder, 'manifest.webmanifest'), 'w', encoding='utf-8').write(
+            MANIFEST.format(title=title, short=short, desc=desc))
+        files = ['./', 'index.html', 'manifest.webmanifest',
+                 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
+                 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png',
+                 'icons/favicon-48.png',
+                 '../style.css', '../app.js',
+                 '../data/%s.json' % key, '../data/portraits.json', '../data/charbooks.json',
+                 '../fonts/naskh.woff', '../fonts/kufi.woff']
+        imgs = ['../img/%s.jpg' % c['id'] for c in data['characters'] if c['id'] in portraits]
+        files += imgs
+        build = 'p' + secrets.token_hex(6)
+        open(os.path.join(folder, 'sw.js'), 'w', encoding='utf-8').write(
+            SW.format(build=build, prefix=prefix, files=json.dumps(files, ensure_ascii=False).replace('"', "'")))
+        print('%s: %d cards, %d images, BUILD %s' % (key, len(data['characters']), len(imgs), build))
+
+
+if __name__ == '__main__':
+    main()
