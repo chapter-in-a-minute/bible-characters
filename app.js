@@ -16,6 +16,8 @@ const store = {
 let PORT = {}, DATA = null, BY = {}, ERA = {}, DOCS = [], CBOOKS = {};
 let fav = new Set(store.get('fav', [])), read = new Set(store.get('read', []));
 let zoom = store.get('zoom', 1), theme = store.get('theme', 'auto');
+const LM = [.7, .8, .9, 1, 1.15, 1.3], LD = 3; let lhi = store.get('lh', LD); if (!(lhi >= 0 && lhi < LM.length)) lhi = LD;
+const zp = () => Math.round(zoom * 100).toLocaleString('ar-EG') + '٪';
 let filter = 'all', query = '', swReady = false, mode = store.get('homeMode', 'time');
 
 const AR = '٠١٢٣٤٥٦٧٨٩';
@@ -182,7 +184,8 @@ document.addEventListener('click', e => { const b = e.target.closest('.rb'); if 
 
 function applyPrefs() {
   const r = document.documentElement;
-  r.style.setProperty('--z', zoom);
+  r.style.setProperty('--z', zoom); r.style.setProperty('--lm', LM[lhi]);
+  document.querySelectorAll('.zv').forEach(e => e.textContent = zp());
   const dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   r.dataset.theme = dark ? 'dark' : 'light';
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0a2530' : '#0e3440';
@@ -332,7 +335,9 @@ function header(withSearch) {
     <a class="tbtn hub" href="/" aria-label="كل التطبيقات" style="text-decoration:none">المدخل</a>
     <button class="logo" data-go="#/" aria-label="الرئيسية">${esc(TITLE)}</button>
     <button class="tbtn" data-z="-1" aria-label="تصغير الخط">أ−</button>
+    <button class="tbtn zv" data-z="0" aria-label="إعادة الحجم الأصلي">${zp()}</button>
     <button class="tbtn" data-z="1" aria-label="تكبير الخط">أ+</button>
+    <button class="tbtn" data-lh aria-label="تباعد الأسطر">↕</button>
     <button class="tbtn" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'}</button>
   </div>
   ${withSearch ? `<div class="search${query ? ' has' : ''}">
@@ -557,7 +562,12 @@ function renderChar(id) {
 function wireCommon() {
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { query = ''; location.hash = b.dataset.go; if (location.hash === b.dataset.go || b.dataset.go === '#/') route(); });
   document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => {
-    zoom = Math.min(1.6, Math.max(0.85, +(zoom + (+b.dataset.z) * 0.1).toFixed(2))); store.set('zoom', zoom); applyPrefs();
+    zoom = +b.dataset.z === 0 ? 1 : Math.min(1.6, Math.max(0.85, +(zoom + (+b.dataset.z) * 0.1).toFixed(2))); store.set('zoom', zoom); applyPrefs();
+  });
+  document.querySelectorAll('[data-lh]').forEach(b => b.onclick = () => {
+    lhi = (lhi + 1) % LM.length; store.set('lh', lhi); applyPrefs();
+    let t = document.querySelector('.lhtoast'); if (!t) { t = document.createElement('div'); t.className = 'lhtoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = 'تباعد الأسطر: ' + (lhi + 1).toLocaleString('ar-EG') + ' من ' + LM.length.toLocaleString('ar-EG') + (lhi === LD ? ' (الأصلي)' : ''); t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 1400);
   });
   const t = document.querySelector('[data-theme-toggle]');
   if (t) t.onclick = () => { theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('theme', theme); applyPrefs(); t.textContent = theme === 'dark' ? '☀' : '☾'; };
