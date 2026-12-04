@@ -1,5 +1,5 @@
 // Service worker: يخزّن التطبيق كله عند أول فتح ليعمل بدون إنترنت.
-const BUILD = 'lh1796412249';
+const BUILD = 'ph1796424422';
 const CACHE = 'bcx-' + BUILD;
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'data/characters.json', 'data/portraits.json', 'data/charbooks.json', 'fonts/naskh.woff', 'fonts/kufi.woff', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-48.png'];
 self.addEventListener('install', e => { self.skipWaiting();
