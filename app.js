@@ -325,7 +325,8 @@ function homeBody() {
     const groups = [];
     sorted.forEach(c => { const l = an(c.name)[0]; const g = groups[groups.length - 1];
       if (g && g.l === l) g.cs.push(c); else groups.push({ l, cs: [c] }); });
-    return groups.map(g => `<section class="era tn" style="--h:200"><h2 class="ehw"><span class="eh as"><span class="no">${esc(g.l)}</span><span class="eb"><small>${ar(g.cs.length)} ${g.cs.length > 10 ? 'شخصية' : g.cs.length > 2 ? 'شخصيات' : 'شخصيتان'}</small></span></span></h2><div class="grid">${g.cs.map(c => card(c)).join('')}</div></section>`).join('');
+    const bar = `<div class="alphabar" role="group" aria-label="انتقل إلى حرف">${groups.map(g => `<button type="button" data-j="${esc(g.l)}">${esc(g.l)}</button>`).join('')}</div>`;
+    return bar + groups.map(g => `<section class="era tn" style="--h:200"><h2 class="ehw"><span class="eh as"><span class="no">${esc(g.l)}</span><span class="eb"><small>${ar(g.cs.length)} ${g.cs.length > 10 ? 'شخصية' : g.cs.length > 2 ? 'شخصيات' : 'شخصيتان'}</small></span></span></h2><div class="grid">${g.cs.map(c => card(c)).join('')}</div></section>`).join('');
   }
   let k = 0; const eraOpen = store.get('eras', {});
   return DATA.eras.map(e => {
@@ -359,21 +360,30 @@ function renderHome(keepFocus) {
   document.body.className = ''; window.onscroll = null;
   store.set('homeMode', mode);
   const n = DATA.characters.length;
+  const lastId = store.get('last', null), lastC = lastId ? BY[lastId] : null;
   $app.innerHTML = header(true) + `<div class="view"><section class="hero"><div class="wrap">
   <p class="kick">دليل الكتاب المقدس</p><h1>${esc(TITLE)}</h1>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. ابحث في الكل فورًا، وتنقّل بين الشخصيات المرتبطة.</p>
   <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span><span class="pill ok" id="offl" ${swReady ? '' : 'hidden'}>جاهز بدون إنترنت</span></div></div></section><main class="wrap">
+  ${lastC ? `<a class="cont tn" style="--h:${hue(lastC.era)}" href="#/c/${lastC.id}">${av(lastC)}<span class="cx"><b>تابع من حيث توقفت</b><span>${esc(lastC.name)} · ${esc(lastC.books)}</span></span><i class="cgo" aria-hidden="true">‹</i></a>` : ''}
   <div class="filters" role="group" aria-label="طريقة العرض"><a class="chip" href="#/time" aria-pressed="${mode === 'time'}">الشخصيات مرتبة زمنيًا</a><a class="chip" href="#/alpha" aria-pressed="${mode === 'alpha'}">الشخصيات مرتبة أبجديًا</a></div>
   ${filtersHtml()}<div id="body">${homeBody()}</div>
   <p class="foot">يكبر الدليل مع استمرار البحث، وتُضاف الشخصيات الجديدة تلقائيًا عند التحديث.</p></main></div>`;
   wireCommon(); wireHome();
+  requestAnimationFrame(() => { const t = document.querySelector('.top'); if (t) document.documentElement.style.setProperty('--top', (t.offsetHeight - 1) + 'px'); });
   if (keepFocus) { const q = document.getElementById('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 }
 function wireHome() {
   const q = document.getElementById('q'), box = q.parentElement;
+  const wireJumps = () => document.querySelectorAll('[data-j]').forEach(b => b.onclick = () => {
+    const sec = [...document.querySelectorAll('#body section.era')].find(x => { const nn = x.querySelector('.eh .no'); return nn && nn.textContent.trim() === b.dataset.j; });
+    if (sec) scrollTo({ top: sec.getBoundingClientRect().top + scrollY - ((document.querySelector('.top') || {}).offsetHeight || 64) - 54, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  });
+  wireJumps();
   q.addEventListener('input', () => {
     query = q.value; box.classList.toggle('has', !!query);
     document.getElementById('body').innerHTML = homeBody();
+    wireJumps();
     history.replaceState(null, '', query ? '#/s/' + encodeURIComponent(query) : '#/' + mode);
   });
   q.addEventListener('keydown', e => { if (e.key === 'Enter') q.blur(); });
@@ -389,11 +399,13 @@ function wireHome() {
     filter = b.dataset.f;
     document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === filter));
     document.getElementById('body').innerHTML = homeBody();
+    wireJumps();
   });
 }
 function renderChar(id) {
   const c = BY[id];
   if (!c) { location.hash = '#/'; return; }
+  store.set('last', id);
   const e = ERA[c.era] || {}, list = DATA.characters.filter(x => x.era === c.era), i = list.indexOf(c);
   const prev = list[i - 1] || DATA.characters[c.n - 1], next = list[i + 1] || DATA.characters[c.n + 1];
   const rel = (c.related || []).map(r => BY[r]).filter(Boolean);

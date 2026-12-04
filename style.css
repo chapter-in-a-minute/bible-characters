@@ -289,3 +289,28 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .cbl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
 .cbchip{background:var(--chip);color:var(--ink);border-radius:999px;padding:3px 12px;font-family:var(--head);font-size:calc(12.5px*var(--z));font-weight:600;text-decoration:none;border:1px solid var(--line)}
 .cbchip:active{transform:scale(.96)}
+
+/* ---- polish pass: entrance, continue-reading, alphabet jump ---- */
+@keyframes riseFade{from{opacity:0;transform:translateY(12px)}}
+.grid .card{animation:riseFade .5s var(--ease) backwards}
+.grid .card:nth-child(1){animation-delay:0ms}
+.grid .card:nth-child(2){animation-delay:55ms}
+.grid .card:nth-child(3){animation-delay:110ms}
+.grid .card:nth-child(4){animation-delay:165ms}
+.grid .card:nth-child(5){animation-delay:220ms}
+.grid .card:nth-child(6){animation-delay:275ms}
+.grid .card:nth-child(7){animation-delay:330ms}
+.grid .card:nth-child(8){animation-delay:385ms}
+.grid .card:nth-child(n+9){animation-delay:440ms}
+.card .av{transition:transform .3s var(--ease)}
+.card:hover .av{transform:scale(1.07)}
+a.cont{display:flex;align-items:center;gap:12px;margin:16px 0 0;padding:12px 14px;background:linear-gradient(180deg,var(--es),var(--surface) 70%);border:1px solid var(--line);border-inline-start:3px solid var(--e2);border-radius:var(--r);box-shadow:var(--shadow);text-decoration:none;color:inherit;animation:riseFade .45s var(--ease) backwards}
+a.cont .cx{display:flex;flex-direction:column;min-width:0}
+a.cont .cx b{font-family:var(--head);font-size:calc(13px*var(--z));color:var(--et);font-weight:700;line-height:1.6}
+a.cont .cx span{font-size:calc(15.5*var(--z));font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.cont .cgo{margin-inline-start:auto;font-style:normal;color:var(--et);font-size:22px;line-height:1}
+a.cont:active{transform:scale(.99)}
+.alphabar{position:sticky;top:var(--top,110px);z-index:6;display:flex;gap:6px;overflow-x:auto;padding:8px 16px;margin:10px -16px 0;background:var(--bg);scrollbar-width:none}
+.alphabar::-webkit-scrollbar{display:none}
+.alphabar button{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--head);font-weight:700;font-size:14px;cursor:pointer;transition:transform .15s var(--ease),background .2s,color .2s}
+.alphabar button:active{transform:scale(.92);background:var(--brand);color:#fff;border-color:var(--brand)}
