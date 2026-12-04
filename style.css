@@ -323,3 +323,4 @@ a.cont:active{transform:scale(.99)}
 @keyframes skShine{0%{background-position:100% 0}100%{background-position:0 0}}
 .card{content-visibility:auto;contain-intrinsic-size:auto 160px}
 @media(prefers-reduced-motion:reduce){.sk-av,.sk-l{animation:none}}
+a.tbtn{display:inline-flex;align-items:center;justify-content:center;padding:0 12px;white-space:nowrap}
