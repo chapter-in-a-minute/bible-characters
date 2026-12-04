@@ -284,3 +284,8 @@ body.mo{background-color:var(--wash);background-attachment:fixed}
 .pick .pd{display:block;color:var(--ink2);font-size:calc(14.5px*var(--z));line-height:1.8}
 a.chip{text-decoration:none;color:inherit;display:inline-block}
 .eh.as{cursor:default;width:100%;text-align:start}
+
+/* chapter app cross-links */
+.cbl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
+.cbchip{background:var(--chip);color:var(--ink);border-radius:999px;padding:3px 12px;font-family:var(--head);font-size:calc(12.5px*var(--z));font-weight:600;text-decoration:none;border:1px solid var(--line)}
+.cbchip:active{transform:scale(.96)}
