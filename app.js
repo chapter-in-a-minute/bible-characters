@@ -1,5 +1,9 @@
 (() => {
 'use strict';
+const HOME = /^\/aerf2\//.test(location.pathname) ? '/aerf2/' : '/';
+const CHAP = HOME === '/aerf2/' ? '/aerf2/bible/' : '/chapter/';
+const HUB = HOME === '/aerf2/' ? 'رجوع' : 'المدخل';
+
 const CFG = window.BC || {};
 const TITLE = CFG.title || 'شخصيات الكتاب';
 const DATA_URL = CFG.data || 'data/characters.json';
@@ -332,7 +336,7 @@ function snippet(c, toks) {
 function header(withSearch) {
   return `<header class="top"><div class="wrap">
   <div class="row">
-    <a class="tbtn hub" href="/" aria-label="كل التطبيقات" style="text-decoration:none">المدخل</a>
+    <a class="tbtn hub" href="${HOME}" aria-label="${HUB}" style="text-decoration:none">${HUB}</a>
     <button class="logo" data-go="#/" aria-label="الرئيسية">${esc(TITLE)}</button>
     <button class="tbtn" data-z="-1" aria-label="تصغير الخط">أ−</button>
     <button class="tbtn zv" data-z="0" aria-label="إعادة الحجم الأصلي">${zp()}</button>
@@ -517,7 +521,7 @@ function renderChar(id) {
   $app.innerHTML = header(false) + `<div class="prog" id="prog" aria-hidden="true"></div><main class="wrap tn view" style="--h:${hue(c.era)}"><div class="col">
   <a class="back" href="#/${store.get('homeMode', 'time')}">→ كل الشخصيات</a>
   ${PORT[c.id] ? `<figure class="pt"><img src="${IMG_BASE + PORT[c.id].f}" alt="${esc(c.name)}" width="880" height="440" loading="eager" decoding="async"></figure>` : ''}
-  <div class="ch-hero">${PORT[c.id] ? '' : `<span class="big" aria-hidden="true">${esc(initial(c.name))}</span>`}<div class="era-tag">${c.testament === 'nt' ? 'العهد الجديد' : 'العهد القديم'}${e.title ? ' · ' + esc(e.title) : ''}</div><h1>${esc(c.name)}</h1><span class="scr">${esc(c.books)}</span>${(CBOOKS[c.id] || []).length ? `<span class="cbl">${CBOOKS[c.id].map(([bid, lbl]) => `<a class="cbchip" href="/chapter/#/b/${bid}">${esc(lbl)}</a>`).join('')}</span>` : ''}${PORT[c.id] && PORT[c.id].a && PORT[c.id].w ? `<a class="cr"${PORT[c.id].u ? ` href="${PORT[c.id].u}" target="_blank" rel="noopener"` : ''}>${esc(PORT[c.id].a)}، ${esc(PORT[c.id].w)}</a>` : ''}</div>
+  <div class="ch-hero">${PORT[c.id] ? '' : `<span class="big" aria-hidden="true">${esc(initial(c.name))}</span>`}<div class="era-tag">${c.testament === 'nt' ? 'العهد الجديد' : 'العهد القديم'}${e.title ? ' · ' + esc(e.title) : ''}</div><h1>${esc(c.name)}</h1><span class="scr">${esc(c.books)}</span>${(CBOOKS[c.id] || []).length ? `<span class="cbl">${CBOOKS[c.id].map(([bid, lbl]) => `<a class="cbchip" href="${CHAP}#/b/${bid}">${esc(lbl)}</a>`).join('')}</span>` : ''}${PORT[c.id] && PORT[c.id].a && PORT[c.id].w ? `<a class="cr"${PORT[c.id].u ? ` href="${PORT[c.id].u}" target="_blank" rel="noopener"` : ''}>${esc(PORT[c.id].a)}، ${esc(PORT[c.id].w)}</a>` : ''}</div>
   <div class="acts"><button class="act" id="fv" aria-pressed="${fav.has(c.id)}">${fav.has(c.id) ? '★ في المفضلة' : '☆ مفضلة'}</button>
   <button class="act" id="rd" aria-pressed="${read.has(c.id)}">${read.has(c.id) ? '✓ قرأتها' : 'علّم كمقروءة'}</button>
   ${navigator.share ? '<button class="act" id="sh">مشاركة</button>' : ''}</div>
@@ -640,7 +644,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPre
 applyPrefs();
 /* هيكل فوري: الرأس والعنوان يظهران قبل وصول البيانات */
 $app.innerHTML = `<header class="top"><div class="wrap"><div class="row">
-  <a class="tbtn hub" href="/" aria-label="كل التطبيقات" style="text-decoration:none">المدخل</a>
+  <a class="tbtn hub" href="${HOME}" aria-label="${HUB}" style="text-decoration:none">${HUB}</a>
   <span class="logo">${esc(TITLE)}</span>
   <button class="tbtn" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'}</button>
 </div></div></header><div class="view"><section class="hero"><div class="wrap">
