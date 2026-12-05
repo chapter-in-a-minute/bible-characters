@@ -144,7 +144,7 @@ def main():
                  'icons/favicon-48.png',
                  '../style.css?v=%s' % build, '../app.js?v=%s' % build,
                  '../data/%s-lite.json' % key, '../data/portraits.json', '../data/charbooks.json',
-                 '../fonts/naskh.woff', '../fonts/kufi.woff']
+                 '../fonts/markazi.woff2']
         imgs = ['../img/%s.jpg' % c['id'] for c in data['characters'] if c['id'] in portraits]
         open(os.path.join(folder, 'sw.js'), 'w', encoding='utf-8').write(
             SW.format(build=build, prefix=prefix, key=key, files=json.dumps(files, ensure_ascii=False).replace('"', "'")))
