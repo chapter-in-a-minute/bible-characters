@@ -628,6 +628,7 @@ function goBack() {
   while (HSTK.length && HSTK[HSTK.length - 1] === cur) HSTK.pop();
   const prev = HSTK.pop();
   if (prev && prev !== cur) location.hash = prev;
+  else if (cur !== '#/') location.hash = '#/';
   else location.href = HOME;
 }
 function route() {
