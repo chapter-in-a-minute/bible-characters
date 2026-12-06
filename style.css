@@ -333,3 +333,21 @@ button,.tbtn,.ib,.qc,.clr{min-height:44px;min-width:44px}
 .top .row .tbtn{min-width:36px;height:40px;padding:0 4px;font-size:15px}.top .row .tbtn.zv{min-width:46px;font-size:12.5px}.top .row .tbtn.hub{padding:0 10px}
 .lhtoast{position:fixed;inset-inline:0;bottom:84px;margin:auto;width:max-content;max-width:90%;padding:10px 16px;border-radius:999px;background:#10202ae6;color:#fff;font-size:14px;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:70}.lhtoast.on{opacity:1;transform:none}
 @media(max-width:520px){.top .row{flex-wrap:wrap}.top .row .logo{flex:1 1 calc(100% - 90px);min-width:0;text-align:start}.top .row .tbtn:not(.hub){flex:1 1 0;max-width:none}.top .row .tbtn.zv{flex:1.5 1 0}}
+
+/* aerf-soul */
+
+/* ===== اعرف: نفس الروح والطابع ===== */
+header.top a[aria-label="رجوع"]{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;
+  min-height:44px;height:auto;min-width:0;padding:0 16px;
+  border:1.5px solid var(--gold,#b08a3a);border-radius:999px;
+  font-weight:800;font-size:1rem;line-height:1;text-decoration:none;white-space:nowrap;
+  box-shadow:0 3px 10px rgba(0,0,0,.14)}
+header.top a[aria-label="رجوع"]::before{content:"\203A";font-size:1.35em;line-height:1;color:var(--gold,#b08a3a)}
+@keyframes aerfRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.pick,.srow{border:1.5px solid var(--gold,#b08a3a);border-radius:20px;box-shadow:0 8px 20px rgba(90,60,30,.14)}
+@media (prefers-reduced-motion: no-preference){
+  .pick,.srow{animation:aerfRise .5s cubic-bezier(.2,.75,.3,1) both}
+  .pick:hover,.srow:hover{transform:translateY(-3px)}
+}
+@media (prefers-reduced-motion: reduce){.pick,.srow{animation:none;transition:none}}
