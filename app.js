@@ -433,7 +433,7 @@ function renderPick() {
   $app.innerHTML = header(false) + `<div class="view"><section class="hero"><div class="wrap">
   <p class="kick">دليل الكتاب المقدس</p><h1>${esc(TITLE)}</h1>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. اختر طريقة العرض:</p>
-  <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span><span class="pill ok" id="offl" ${swReady ? '' : 'hidden'}>جاهز بدون إنترنت</span></div></div></section><main class="wrap">
+  <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span></div></div></section><main class="wrap">
   <div class="picks">
   <a class="pick" href="#/time"><span class="pt">ترتيب زمني</span><span class="pd">حسب عصور القصة، من الخليقة إلى الكنيسة الأولى</span></a>
   <a class="pick" href="#/alpha"><span class="pt">ترتيب أبجدي</span><span class="pd">كل الشخصيات حسب الحرف الأول من الاسم</span></a>
@@ -449,7 +449,7 @@ function renderHome(keepFocus) {
   $app.innerHTML = header(true) + `<div class="view"><section class="hero"><div class="wrap">
   <p class="kick">دليل الكتاب المقدس</p><h1>${esc(TITLE)}</h1>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. ابحث في الكل فورًا، وتنقّل بين الشخصيات المرتبطة.</p>
-  <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span><span class="pill ok" id="offl" ${swReady ? '' : 'hidden'}>جاهز بدون إنترنت</span></div></div></section><main class="wrap">
+  <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span></div></div></section><main class="wrap">
   ${lastC && !sub ? `<a class="cont tn" style="--h:${hue(lastC.era)}" href="#/c/${lastC.id}">${av(lastC)}<span class="cx"><b>تابع من حيث توقفت</b><span>${esc(lastC.name)} · ${esc(lastC.books)}</span></span><i class="cgo" aria-hidden="true">‹</i></a>` : ''}
   ${(!sub && !query) ? `<div class="subhead"><h2>${mode === 'alpha' ? 'الترتيب الأبجدي' : 'الترتيب الزمني'}</h2><span>${mode === 'alpha' ? 'كل الشخصيات حسب الحرف الأول' : 'حسب عصور القصة'}</span></div>` : ''}
   ${sub && !query ? (() => { const si = subInfo(DATA.characters.filter(passes)); return `<div class="subhead"><h2>${esc(si.t)}</h2><span>${ar(si.n)} ${si.n > 10 ? 'شخصية' : si.n > 2 ? 'شخصيات' : 'شخصيتان'}</span></div>`; })() : ''}
@@ -660,7 +660,7 @@ function iosHint() {
   const b = banner('<span>للتثبيت على الآيفون أو الآيباد: اضغط زر المشاركة <b>⎋</b> في سفاري، ثم «إضافة إلى الشاشة الرئيسية».</span><button class="x" aria-label="إغلاق">×</button>', 'ibar');
   b.querySelector('button').onclick = () => { store.set('iosdismiss', 1); b.remove(); };
 }
-function markReady() { swReady = true; const o = document.getElementById('offl'); if (o) o.hidden = false; }
+function markReady() { swReady = true; }
 async function registerSW() {
   if (!('serviceWorker' in navigator)) return;
   try {
