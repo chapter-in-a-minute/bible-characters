@@ -341,7 +341,7 @@ function header(withSearch) {
     <button class="tbtn" data-z="-1" aria-label="تصغير الخط">أ−</button>
     <button class="tbtn zv" data-z="0" aria-label="إعادة الحجم الأصلي">${zp()}</button>
     <button class="tbtn" data-z="1" aria-label="تكبير الخط">أ+</button>
-    <button class="tbtn" data-lh aria-label="تباعد الأسطر">↕</button>
+    <button class="tbtn" data-lh aria-label="تباعد الأسطر"><svg class="lhic" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h12M9 12h12M9 18.5h12"/><path d="M4 7v10"/><path d="M1.8 9 4 6.8 6.2 9"/><path d="M1.8 15 4 17.2 6.2 15"/></svg></button>
     <button class="tbtn" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'}</button>
   </div>
   ${withSearch ? `<div class="search${query ? ' has' : ''}">

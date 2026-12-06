@@ -433,3 +433,7 @@ body.idx .hero p,body.idx .hero .stats{display:none!important}
 body.idx .hero h1{font-size:1.6rem!important}
 body.idx .hero{padding-bottom:2px!important}
 body.idx .hero::after{margin-top:10px}
+
+/* block ٧ — أيقونة تباعد الأسطر (ثلاث سطور + سهمين) */
+header.top .tbtn .lhic{display:block;width:21px;height:21px;flex:none;stroke:currentColor}
+@media(max-width:359px){header.top .tbtn .lhic{width:19px;height:19px}}
