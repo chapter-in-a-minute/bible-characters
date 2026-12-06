@@ -38,5 +38,19 @@ setTimeout(function(){
 },20000);})();
 </script>
 <script src="app.js" defer></script>
+
+
+<script>
+/* أرقام إنجليزية */
+(function(){
+  var map={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+  function fix(root){ if(!root) return; var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),n;
+    while(n=w.nextNode()){ if(/[٠-٩]/.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(/[٠-٩]/g,function(d){return map[d];}); }}
+  function all(){ fix(document.body); }
+  document.addEventListener('DOMContentLoaded',all);
+  var k=0,t=setInterval(function(){ all(); if(++k>80) clearInterval(t); },250);
+  new MutationObserver(all).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+})();
+</script>
 </body>
 </html>

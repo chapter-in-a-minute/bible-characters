@@ -336,18 +336,53 @@ button,.tbtn,.ib,.qc,.clr{min-height:44px;min-width:44px}
 
 /* aerf-soul */
 
-/* ===== اعرف: نفس الروح والطابع ===== */
+/* ===== اعرف: نفس الروح — رجال/نساء الكتاب ===== */
+/* ١) هيدر فاتح متوسّط بخط ذهبي */
+.hero{background:var(--bg,#f5efe3)!important;color:var(--ink,#2a1c12)!important;border-radius:0!important;padding:4px 0 0!important;text-align:center}
+.hero::before{display:none!important}
+.hero .wrap{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:0 16px}
+.hero .kick{color:var(--acc,#7c2233)!important;order:0}
+.hero h1{color:var(--acc,#7c2233)!important;order:1;margin:0!important}
+.hero p{color:var(--mut,#6b5b4b)!important;order:2;max-width:36rem}
+.hero .stats{order:3;justify-content:center}
+.hero::after{content:"";display:block;width:min(calc(100% - 32px),320px);height:1.5px;background:var(--gold,#b08a3a);margin:14px auto 0}
+/* ٢) زرار الرجوع حبة ذهبية */
 header.top a[aria-label="رجوع"]{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;
-  min-height:44px;height:auto;min-width:0;padding:0 16px;
-  border:1.5px solid var(--gold,#b08a3a);border-radius:999px;
-  font-weight:800;font-size:1rem;line-height:1;text-decoration:none;white-space:nowrap;
-  box-shadow:0 3px 10px rgba(0,0,0,.14)}
+  min-height:44px;height:auto;min-width:0;padding:0 16px;border:1.5px solid var(--gold,#b08a3a);border-radius:999px;
+  font-weight:800;font-size:1rem;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.14)}
 header.top a[aria-label="رجوع"]::before{content:"\203A";font-size:1.35em;line-height:1;color:var(--gold,#b08a3a)}
-@keyframes aerfRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-
-.pick,.srow{border:1.5px solid var(--gold,#b08a3a);border-radius:20px;box-shadow:0 8px 20px rgba(90,60,30,.14)}
+/* ٣) كروت طريقة العرض: إطار ذهبي + أيقونة مدوّرة + عنوان بس */
+.picks{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+.pick{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;
+  padding:14px 10px!important;border:1.5px solid var(--gold,#b08a3a)!important;border-radius:20px!important;
+  box-shadow:0 8px 20px rgba(90,60,30,.14)!important;background:var(--card,#fff)!important}
+.pick .pd{display:none!important}
+.pick .pt{font-size:.95rem!important;margin:0!important;line-height:1.35}
+.pick::before{content:"";display:block;width:58px;height:58px;border-radius:50%;
+  background-image:var(--pic);background-repeat:no-repeat;background-position:center;background-size:54% auto;
+  background-color:var(--gold,#b08a3a);box-shadow:0 0 0 3px var(--card,#fff),0 0 0 4.5px var(--gold,#b08a3a)}
+.pick[href$="/time"]{--pic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'><circle cx='12' cy='12' r='8'/><path d='M12 7.5V12l3 2'/></svg>")}
+.pick[href$="/alpha"]{--pic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'><path d='M4 6h16M4 12h10M4 18h7'/></svg>")}
+/* ٤) القوائم الأعمق: ٣ في السطر، صورة/رقم + عنوان بس */
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+.grid .srow,.grid a.card{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 8px!important;min-height:0}
+.grid .srow .sub,.grid a.card .sub,.grid a.card .pd{display:none!important}
 @media (prefers-reduced-motion: no-preference){
-  .pick,.srow{animation:aerfRise .5s cubic-bezier(.2,.75,.3,1) both}
+  .pick,.srow{transition:transform .18s cubic-bezier(.2,.75,.3,1),box-shadow .18s;animation:aerfRise .5s cubic-bezier(.2,.75,.3,1) both}
   .pick:hover,.srow:hover{transform:translateY(-3px)}
 }
 @media (prefers-reduced-motion: reduce){.pick,.srow{animation:none;transition:none}}
+@keyframes aerfRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* هيدر فاتح زي اعرف */
+header.top{background:var(--bg,#f5efe3)!important;color:var(--ink,#2a1c12)!important;border-bottom:1.5px solid var(--gold,#b08a3a)!important;box-shadow:none!important}
+header.top .tbtn,header.top .logo,header.top .zv{background:var(--card,#fff)!important;color:var(--acc,#7c2233)!important;border:1px solid var(--line,#e2d6c2)!important;box-shadow:none!important}
+header.top a[aria-label="personal"]{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 16px;
+  border:1.5px solid var(--gold,#b08a3a);border-radius:999px;font-weight:800;font-size:1rem;line-height:1;text-decoration:none;white-space:nowrap;color:var(--acc,#7c2233)!important;background:var(--card,#fff)!important}
+
+/* أرقام إنجليزية: تعطيل الأشكال المحلية للأرقام في الخط */
+body,body *{font-feature-settings:"locl" 0!important;-webkit-font-feature-settings:"locl" 0!important;font-variant-numeric:lining-nums!important}
+
+/* شرائح الإحصاء على خلفية فاتحة */
+.hero .pill,.hero .stats .pill{color:var(--acc,#7c2233)!important;background:var(--card,#fff)!important;border:1px solid var(--gold,#b08a3a)!important;font-weight:700}
+header.top .logo{background:transparent!important;border:0!important;box-shadow:none!important}
