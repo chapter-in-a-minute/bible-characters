@@ -689,6 +689,19 @@ applyPrefs();
   const open = v => { pan.classList.toggle('on', v); fb.setAttribute('aria-expanded', v ? 'true' : 'false'); document.documentElement.style.overflow = v ? 'hidden' : ''; };
   fb.onclick = () => open(true);
   pan.querySelectorAll('[data-zclose]').forEach(b => b.onclick = () => open(false));
+  /* الزرار العايم يطلع فوق شريط التثبيت/التحديث لما يظهر */
+  const lift = () => {
+    let h = 0;
+    document.querySelectorAll('#ibar,#ubar').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.height > 4 && r.bottom > innerHeight * 0.5) h = Math.max(h, innerHeight - r.top);
+    });
+    document.documentElement.style.setProperty('--fablift', h ? Math.ceil(h + 8) + 'px' : '0px');
+  };
+  new MutationObserver(() => { requestAnimationFrame(lift); setTimeout(lift, 80); setTimeout(lift, 350); }).observe(document.body, { childList: true, subtree: true });
+  addEventListener('resize', lift);
+  setInterval(lift, 800);
+  lift();
 })();
 /* هيكل فوري: الرأس والعنوان يظهران قبل وصول البيانات */
 $app.innerHTML = `<header class="top"><div class="wrap">
