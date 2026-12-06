@@ -22,7 +22,7 @@ let fav = new Set(store.get('fav', [])), read = new Set(store.get('read', []));
 let zoom = store.get('zoom', 1), theme = store.get('theme', 'auto');
 const LM = [.7, .8, .9, 1, 1.15, 1.3], LD = 3; let lhi = store.get('lh', LD); if (!(lhi >= 0 && lhi < LM.length)) lhi = LD;
 const zp = () => Math.round(zoom * 100).toLocaleString('ar-EG') + '٪';
-let filter = 'all', query = '', swReady = false, mode = store.get('homeMode', 'time');
+let filter = 'all', query = '', swReady = false, mode = store.get('homeMode', 'time'), sub = '';
 
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const ar = n => String(n).replace(/\d/g, d => AR[d]);
@@ -336,7 +336,7 @@ function snippet(c, toks) {
 function header(withSearch) {
   return `<header class="top"><div class="wrap">
   <div class="row">
-    <a class="tbtn hub" href="${HOME}" aria-label="${HUB}" style="text-decoration:none">${HUB}</a>
+    <a class="tbtn hub" href="${HOME}" aria-label="رجوع" data-back>${HUB}</a>
     <button class="logo" data-go="#/" aria-label="الرئيسية">${esc(TITLE)}</button>
     <button class="tbtn" data-z="-1" aria-label="تصغير الخط">أ−</button>
     <button class="tbtn zv" data-z="0" aria-label="إعادة الحجم الأصلي">${zp()}</button>
@@ -368,6 +368,48 @@ function passes(c) {
   if (filter === 'unread') return !read.has(c.id);
   return true;
 }
+const AR_LETTERS = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
+function anName(n) { return String(n).replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/^\u0627\u0644/, ''); }
+function alphaGroups(list) {
+  const m = new Map();
+  list.forEach(c => { const l = anName(c.name)[0] || '؟'; if (!m.has(l)) m.set(l, []); m.get(l).push(c); });
+  return m;
+}
+function alphaIndex(list) {
+  const m = alphaGroups(list);
+  const letters = AR_LETTERS.slice(); if (m.has('؟')) letters.push('؟');
+  return `<p class="lead">اختر حرفًا لعرض شخصياته.</p><div class="agrid" role="list">${letters.map(l => {
+    const n = (m.get(l) || []).length;
+    return n
+      ? `<a class="lg" role="listitem" href="#/alpha/${encodeURIComponent(l)}"><b>${esc(l)}</b><small>${ar(n)}</small></a>`
+      : `<span class="lg off" role="listitem" aria-disabled="true"><b>${esc(l)}</b><small>—</small></span>`;
+  }).join('')}</div>`;
+}
+function alphaLetter(list, L) {
+  const cs = list.filter(c => anName(c.name)[0] === L);
+  if (!cs.length) return `<div class="empty">لا توجد شخصيات بهذا الحرف.</div>`;
+  return `<div class="grid">${cs.map(c => card(c)).join('')}</div>`;
+}
+function timeIndex(list) {
+  let k = 0; const out = [];
+  DATA.eras.forEach(e => {
+    const cs = list.filter(c => c.era === e.id); if (!cs.length) return;
+    k++;
+    out.push(`<a class="ecard tn" style="--h:${hue(e.id)}" href="#/time/${encodeURIComponent(e.id)}"><span class="no">${ar(k)}</span><span class="ec"><b>${esc(e.title)}</b>${e.intro ? `<span>${esc(e.intro)}</span>` : ''}</span><small>${ar(cs.length)}</small><i class="cgo" aria-hidden="true">‹</i></a>`);
+  });
+  return `<p class="lead">اختر مجموعة زمنية لعرض شخصياتها.</p><div class="eras">${out.join('')}</div>`;
+}
+function timeEra(list, id) {
+  const e = DATA.eras.find(x => String(x.id) === String(id));
+  const cs = list.filter(c => String(c.era) === String(id));
+  if (!e || !cs.length) return `<div class="empty">لا توجد شخصيات في هذه المجموعة.</div>`;
+  return `<div class="grid">${cs.map(c => card(c)).join('')}</div>`;
+}
+function subInfo(list) {
+  if (mode === 'alpha') { const n = list.filter(c => anName(c.name)[0] === sub).length; return { t: 'حرف ' + sub, n }; }
+  const e = DATA.eras.find(x => String(x.id) === String(sub));
+  return { t: e ? e.title : '', n: list.filter(c => String(c.era) === String(sub)).length };
+}
 function homeBody() {
   const toks = norm(query).split(/\s+/).filter(Boolean);
   if (toks.length) {
@@ -377,25 +419,10 @@ function homeBody() {
   }
   const list = DATA.characters.filter(passes);
   if (!list.length) return `<div class="empty">${filter === 'fav' ? 'لم تضف أي شخصية إلى المفضلة بعد.<br>افتح شخصية واضغط «★ مفضلة».' : 'لا توجد شخصيات هنا.'}</div>`;
-  if (mode === 'alpha') {
-    const an = n => n.replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/^\u0627\u0644/, '');
-    const sorted = [...list].sort((a, b) => an(a.name).localeCompare(an(b.name), 'ar'));
-    const groups = [];
-    sorted.forEach(c => { const l = an(c.name)[0]; const g = groups[groups.length - 1];
-      if (g && g.l === l) g.cs.push(c); else groups.push({ l, cs: [c] }); });
-    const bar = `<div class="alphabar" role="group" aria-label="انتقل إلى حرف">${groups.map(g => `<button type="button" data-j="${esc(g.l)}">${esc(g.l)}</button>`).join('')}</div>`;
-    return bar + groups.map(g => `<section class="era tn" style="--h:200"><h2 class="ehw"><span class="eh as"><span class="no">${esc(g.l)}</span><span class="eb"><small>${ar(g.cs.length)} ${g.cs.length > 10 ? 'شخصية' : g.cs.length > 2 ? 'شخصيات' : 'شخصيتان'}</small></span></span></h2><div class="grid">${g.cs.map(c => card(c)).join('')}</div></section>`).join('');
-  }
-  let k = 0; const eraOpen = store.get('eras', {});
-  return DATA.eras.map(e => {
-    const cs = list.filter(c => c.era === e.id);
-    if (!cs.length) return '';
-    k++;
-    const nt = cs.filter(c => c.testament === 'nt').length > cs.length / 2 ? 'العهد الجديد' : 'العهد القديم';
-    const op = eraOpen[e.id] !== false;
-    return `<section class="era tn mo mo-${motif(e.id)}" data-era="${esc(e.id)}"${op ? '' : ' data-open="0"'} style="--h:${hue(e.id)}"><h2 class="ehw"><button class="eh" aria-expanded="${op}"><span class="no">${ar(k)}</span><span class="eb"><small>${nt} &nbsp;|&nbsp; ${ar(cs.length)} ${cs.length > 10 ? 'شخصية' : cs.length > 2 ? 'شخصيات' : 'شخصيتان'}</small><span class="et">${esc(e.title)}</span>${e.intro ? `<span class="ei">${esc(e.intro)}</span>` : ''}</span><i class="chev" aria-hidden="true"></i></button></h2><div class="grid">${cs.map(c => card(c)).join('')}</div></section>`;
-  }).join('');
+  if (mode === 'alpha') return sub ? alphaLetter(list, sub) : alphaIndex(list);
+  return sub ? timeEra(list, sub) : timeIndex(list);
 }
+
 function filtersHtml() {
   const f = [['all', 'الكل'], ['ot', 'العهد القديم'], ['nt', 'العهد الجديد'], ['fav', '★ المفضلة'], ['unread', 'لم أقرأها']];
   return `<div class="filters" role="group" aria-label="تصفية">${f.map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join('')}</div>`;
@@ -408,14 +435,14 @@ function renderPick() {
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. اختر طريقة العرض:</p>
   <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span><span class="pill ok" id="offl" ${swReady ? '' : 'hidden'}>جاهز بدون إنترنت</span></div></div></section><main class="wrap">
   <div class="picks">
-  <a class="pick" href="#/time"><span class="pt">الشخصيات مرتبة زمنيًا</span><span class="pd">حسب عصور القصة، من الخليقة إلى الكنيسة الأولى</span></a>
-  <a class="pick" href="#/alpha"><span class="pt">الشخصيات مرتبة أبجديًا</span><span class="pd">كل الشخصيات حسب الحرف الأول من الاسم</span></a>
+  <a class="pick" href="#/time"><span class="pt">ترتيب زمني</span><span class="pd">حسب عصور القصة، من الخليقة إلى الكنيسة الأولى</span></a>
+  <a class="pick" href="#/alpha"><span class="pt">ترتيب أبجدي</span><span class="pd">كل الشخصيات حسب الحرف الأول من الاسم</span></a>
   </div>
   <p class="foot">يكبر الدليل مع استمرار البحث، وتُضاف الشخصيات الجديدة تلقائيًا عند التحديث.</p></main></div>`;
   wireCommon();
 }
 function renderHome(keepFocus) {
-  document.body.className = ''; window.onscroll = null;
+  document.body.className = (sub || query) ? '' : 'idx'; window.onscroll = null;
   store.set('homeMode', mode);
   const n = DATA.characters.length;
   const lastId = store.get('last', null), lastC = lastId ? BY[lastId] : null;
@@ -423,9 +450,10 @@ function renderHome(keepFocus) {
   <p class="kick">دليل الكتاب المقدس</p><h1>${esc(TITLE)}</h1>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. ابحث في الكل فورًا، وتنقّل بين الشخصيات المرتبطة.</p>
   <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span><span class="pill ok" id="offl" ${swReady ? '' : 'hidden'}>جاهز بدون إنترنت</span></div></div></section><main class="wrap">
-  ${lastC ? `<a class="cont tn" style="--h:${hue(lastC.era)}" href="#/c/${lastC.id}">${av(lastC)}<span class="cx"><b>تابع من حيث توقفت</b><span>${esc(lastC.name)} · ${esc(lastC.books)}</span></span><i class="cgo" aria-hidden="true">‹</i></a>` : ''}
-  <div class="filters" role="group" aria-label="طريقة العرض"><a class="chip" href="#/time" aria-pressed="${mode === 'time'}">الشخصيات مرتبة زمنيًا</a><a class="chip" href="#/alpha" aria-pressed="${mode === 'alpha'}">الشخصيات مرتبة أبجديًا</a></div>
-  ${filtersHtml()}<div id="body">${homeBody()}</div>
+  ${lastC && !sub ? `<a class="cont tn" style="--h:${hue(lastC.era)}" href="#/c/${lastC.id}">${av(lastC)}<span class="cx"><b>تابع من حيث توقفت</b><span>${esc(lastC.name)} · ${esc(lastC.books)}</span></span><i class="cgo" aria-hidden="true">‹</i></a>` : ''}
+  <div class="filters" role="group" aria-label="طريقة العرض"><a class="chip" href="#/time" aria-pressed="${mode === 'time' && !sub}">ترتيب زمني</a><a class="chip" href="#/alpha" aria-pressed="${mode === 'alpha' && !sub}">ترتيب أبجدي</a></div>
+  ${sub && !query ? (() => { const si = subInfo(DATA.characters.filter(passes)); return `<div class="subhead"><h2>${esc(si.t)}</h2><span>${ar(si.n)} ${si.n > 10 ? 'شخصية' : si.n > 2 ? 'شخصيات' : 'شخصيتان'}</span></div>`; })() : ''}
+  ${(sub || query) ? filtersHtml() : ''}<div id="body">${homeBody()}</div>
   <p class="foot">يكبر الدليل مع استمرار البحث، وتُضاف الشخصيات الجديدة تلقائيًا عند التحديث.</p></main></div>`;
   wireCommon(); wireHome();
   requestAnimationFrame(() => { const t = document.querySelector('.top'); if (t) document.documentElement.style.setProperty('--top', (t.offsetHeight - 1) + 'px'); });
@@ -442,7 +470,7 @@ function wireHome() {
     query = q.value; box.classList.toggle('has', !!query);
     document.getElementById('body').innerHTML = homeBody();
     wireJumps();
-    history.replaceState(null, '', query ? '#/s/' + encodeURIComponent(query) : '#/' + mode);
+    history.replaceState(null, '', query ? '#/s/' + encodeURIComponent(query) : '#/' + mode + (sub ? '/' + encodeURIComponent(sub) : ''));
   });
   q.addEventListener('keydown', e => { if (e.key === 'Enter') q.blur(); });
   document.getElementById('body').addEventListener('click', ev => {
@@ -573,6 +601,7 @@ function wireCommon() {
     let t = document.querySelector('.lhtoast'); if (!t) { t = document.createElement('div'); t.className = 'lhtoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.textContent = 'تباعد الأسطر: ' + (lhi + 1).toLocaleString('ar-EG') + ' من ' + LM.length.toLocaleString('ar-EG') + (lhi === LD ? ' (الأصلي)' : ''); t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 1400);
   });
+  document.querySelectorAll('[data-back]').forEach(b => b.onclick = e => { e.preventDefault(); goBack(); });
   const t = document.querySelector('[data-theme-toggle]');
   if (t) t.onclick = () => { theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('theme', theme); applyPrefs(); t.textContent = theme === 'dark' ? '☀' : '☾'; };
   document.querySelectorAll('.sec .sech').forEach(b => b.onclick = () => {
@@ -593,12 +622,21 @@ addEventListener('scroll', () => {
   const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
   pg.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, h.scrollTop / max) : 0) + ')';
 }, { passive: true });
+const HSTK = [];
+function goBack() {
+  const cur = decodeURIComponent(location.hash || '#/');
+  while (HSTK.length && HSTK[HSTK.length - 1] === cur) HSTK.pop();
+  const prev = HSTK.pop();
+  if (prev && prev !== cur) location.hash = prev;
+  else location.href = HOME;
+}
 function route() {
   const h = decodeURIComponent(location.hash || '#/');
+  if (HSTK[HSTK.length - 1] !== h) HSTK.push(h);
   let m;
   if ((m = h.match(/^#\/c\/(\w+)/))) renderChar(m[1]);
-  else if (h === '#/time' || h === '#/alpha') { mode = h.slice(2); if (!document.getElementById('q')) query = ''; renderHome(false); window.scrollTo(0, 0); }
-  else if ((m = h.match(/^#\/s\/(.*)/))) { query = m[1]; renderHome(false); window.scrollTo(0, 0); }
+  else if ((m = h.match(/^#\/(time|alpha)(?:\/(.+))?$/))) { mode = m[1]; sub = m[2] ? decodeURIComponent(m[2]) : ''; if (!document.getElementById('q')) query = ''; renderHome(false); window.scrollTo(0, 0); }
+  else if ((m = h.match(/^#\/s\/(.*)/))) { query = m[1]; sub = ''; renderHome(false); window.scrollTo(0, 0); }
   else { renderPick(); window.scrollTo(0, 0); }
 }
 
@@ -644,7 +682,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPre
 applyPrefs();
 /* هيكل فوري: الرأس والعنوان يظهران قبل وصول البيانات */
 $app.innerHTML = `<header class="top"><div class="wrap"><div class="row">
-  <a class="tbtn hub" href="${HOME}" aria-label="${HUB}" style="text-decoration:none">${HUB}</a>
+  <a class="tbtn hub" href="${HOME}" aria-label="رجوع" data-back>${HUB}</a>
   <span class="logo">${esc(TITLE)}</span>
   <button class="tbtn" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'}</button>
 </div></div></header><div class="view"><section class="hero"><div class="wrap">
