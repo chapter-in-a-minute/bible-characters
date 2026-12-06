@@ -451,7 +451,7 @@ function renderHome(keepFocus) {
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. ابحث في الكل فورًا، وتنقّل بين الشخصيات المرتبطة.</p>
   <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span><span class="pill ok" id="offl" ${swReady ? '' : 'hidden'}>جاهز بدون إنترنت</span></div></div></section><main class="wrap">
   ${lastC && !sub ? `<a class="cont tn" style="--h:${hue(lastC.era)}" href="#/c/${lastC.id}">${av(lastC)}<span class="cx"><b>تابع من حيث توقفت</b><span>${esc(lastC.name)} · ${esc(lastC.books)}</span></span><i class="cgo" aria-hidden="true">‹</i></a>` : ''}
-  <div class="filters" role="group" aria-label="طريقة العرض"><a class="chip" href="#/time" aria-pressed="${mode === 'time' && !sub}">ترتيب زمني</a><a class="chip" href="#/alpha" aria-pressed="${mode === 'alpha' && !sub}">ترتيب أبجدي</a></div>
+  ${(!sub && !query) ? `<div class="subhead"><h2>${mode === 'alpha' ? 'الترتيب الأبجدي' : 'الترتيب الزمني'}</h2><span>${mode === 'alpha' ? 'كل الشخصيات حسب الحرف الأول' : 'حسب عصور القصة'}</span></div>` : ''}
   ${sub && !query ? (() => { const si = subInfo(DATA.characters.filter(passes)); return `<div class="subhead"><h2>${esc(si.t)}</h2><span>${ar(si.n)} ${si.n > 10 ? 'شخصية' : si.n > 2 ? 'شخصيات' : 'شخصيتان'}</span></div>`; })() : ''}
   ${(sub || query) ? filtersHtml() : ''}<div id="body">${homeBody()}</div>
   <p class="foot">يكبر الدليل مع استمرار البحث، وتُضاف الشخصيات الجديدة تلقائيًا عند التحديث.</p></main></div>`;
