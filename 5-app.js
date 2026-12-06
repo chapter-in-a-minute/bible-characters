@@ -332,7 +332,7 @@ function snippet(c, toks) {
 function header(withSearch) {
   return `<header class="top"><div class="wrap">
   <div class="row">
-    <a class="tbtn hub" href="/" aria-label="كل التطبيقات" style="text-decoration:none">المدخل</a>
+    <a class="tbtn hub" href="/" aria-label="كل التطبيقات" style="text-decoration:none">personal</a>
     <button class="logo" data-go="#/" aria-label="الرئيسية">${esc(TITLE)}</button>
     <button class="tbtn" data-z="-1" aria-label="تصغير الخط">أ−</button>
     <button class="tbtn zv" data-z="0" aria-label="إعادة الحجم الأصلي">${zp()}</button>
@@ -640,7 +640,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPre
 applyPrefs();
 /* هيكل فوري: الرأس والعنوان يظهران قبل وصول البيانات */
 $app.innerHTML = `<header class="top"><div class="wrap"><div class="row">
-  <a class="tbtn hub" href="/" aria-label="كل التطبيقات" style="text-decoration:none">المدخل</a>
+  <a class="tbtn hub" href="/" aria-label="كل التطبيقات" style="text-decoration:none">personal</a>
   <span class="logo">${esc(TITLE)}</span>
   <button class="tbtn" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'}</button>
 </div></div></header><div class="view"><section class="hero"><div class="wrap">

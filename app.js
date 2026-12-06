@@ -2,7 +2,7 @@
 'use strict';
 const HOME = /^\/aerf2\//.test(location.pathname) ? '/aerf2/' : '/';
 const CHAP = HOME === '/aerf2/' ? '/aerf2/bible/' : '/chapter/';
-const HUB = HOME === '/aerf2/' ? 'رجوع' : 'المدخل';
+const HUB = HOME === '/aerf2/' ? 'رجوع' : 'personal';
 
 const CFG = window.BC || {};
 const TITLE = CFG.title || 'شخصيات الكتاب';
