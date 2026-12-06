@@ -1,7 +1,7 @@
 // Service worker: يخزّن التطبيق كله عند أول فتح ليعمل بدون إنترنت.
-const BUILD = 'pd0a379b881';
+const BUILD = 'p7d205ec119';
 const CACHE = 'bcm-' + BUILD;
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-48.png', '../style.css?v=pd0a379b881', '../app.js?v=pd0a379b881', '../data/men-lite.json', '../data/portraits.json', '../data/charbooks.json', '../fonts/markazi.woff2'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-48.png', '../style.css?v=p7d205ec119', '../app.js?v=p7d205ec119', '../data/men-lite.json', '../data/portraits.json', '../data/charbooks.json', '../fonts/markazi.woff2'];
 const NET_FIRST = /\/(app\.js|style\.css|data\/(men(-lite)?\.json|portraits\.json|charbooks\.json))$/;
 self.addEventListener('install', e => { self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f =>

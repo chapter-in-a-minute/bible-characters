@@ -335,15 +335,18 @@ function snippet(c, toks) {
 /* ---------- views ---------- */
 function header(withSearch) {
   return `<header class="top"><div class="wrap">
-  <div class="row">
+  <div class="row nav">
+    <button class="ttl" data-back aria-label="رجوع">${esc(TITLE)}</button>
     <a class="tbtn hub" href="${HOME}" aria-label="رجوع" data-back>${HUB}</a>
-    <button class="logo" data-go="#/" aria-label="الرئيسية">${esc(TITLE)}</button>
+    <button class="tbtn home" data-go="#/" aria-label="الرئيسية"></button>
+    <button class="tbtn" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'}</button>
+  </div>
+  <div class="row tools"><div class="tgroup">
     <button class="tbtn" data-z="-1" aria-label="تصغير الخط">أ−</button>
     <button class="tbtn zv" data-z="0" aria-label="إعادة الحجم الأصلي">${zp()}</button>
     <button class="tbtn" data-z="1" aria-label="تكبير الخط">أ+</button>
     <button class="tbtn" data-lh aria-label="تباعد الأسطر"><svg class="lhic" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h12M9 12h12M9 18.5h12"/><path d="M4 7v10"/><path d="M1.8 9 4 6.8 6.2 9"/><path d="M1.8 15 4 17.2 6.2 15"/></svg></button>
-    <button class="tbtn" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'}</button>
-  </div>
+  </div></div>
   ${withSearch ? `<div class="search${query ? ' has' : ''}">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ابحث باسم أو حدث أو سفر أو معنى…" value="${esc(query)}" aria-label="بحث في كل الشخصيات">
@@ -431,7 +434,7 @@ function renderPick() {
   document.body.className = ''; window.onscroll = null; query = ''; filter = 'all';
   const n = DATA.characters.length;
   $app.innerHTML = header(false) + `<div class="view"><section class="hero"><div class="wrap">
-  <p class="kick">دليل الكتاب المقدس</p><h1>${esc(TITLE)}</h1>
+  <p class="kick">دليل الكتاب المقدس</p>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. اختر طريقة العرض:</p>
   <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span></div></div></section><main class="wrap">
   <div class="picks">
@@ -447,7 +450,7 @@ function renderHome(keepFocus) {
   const n = DATA.characters.length;
   const lastId = store.get('last', null), lastC = lastId ? BY[lastId] : null;
   $app.innerHTML = header(true) + `<div class="view"><section class="hero"><div class="wrap">
-  <p class="kick">دليل الكتاب المقدس</p><h1>${esc(TITLE)}</h1>
+  <p class="kick">دليل الكتاب المقدس</p>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. ابحث في الكل فورًا، وتنقّل بين الشخصيات المرتبطة.</p>
   <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span></div></div></section><main class="wrap">
   ${lastC && !sub ? `<a class="cont tn" style="--h:${hue(lastC.era)}" href="#/c/${lastC.id}">${av(lastC)}<span class="cx"><b>تابع من حيث توقفت</b><span>${esc(lastC.name)} · ${esc(lastC.books)}</span></span><i class="cgo" aria-hidden="true">‹</i></a>` : ''}
@@ -682,12 +685,21 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyPre
 
 applyPrefs();
 /* هيكل فوري: الرأس والعنوان يظهران قبل وصول البيانات */
-$app.innerHTML = `<header class="top"><div class="wrap"><div class="row">
+$app.innerHTML = `<header class="top"><div class="wrap">
+  <div class="row nav">
+  <button class="ttl" data-back aria-label="رجوع">${esc(TITLE)}</button>
   <a class="tbtn hub" href="${HOME}" aria-label="رجوع" data-back>${HUB}</a>
-  <span class="logo">${esc(TITLE)}</span>
+  <button class="tbtn home" data-go="#/" aria-label="الرئيسية"></button>
   <button class="tbtn" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'}</button>
-</div></div></header><div class="view"><section class="hero"><div class="wrap">
-  <p class="kick">دليل الكتاب المقدس</p><h1>${esc(TITLE)}</h1>
+  </div>
+  <div class="row tools"><div class="tgroup">
+  <button class="tbtn" data-z="-1" aria-label="تصغير الخط">أ−</button>
+  <button class="tbtn zv" data-z="0" aria-label="إعادة الحجم الأصلي">${zp()}</button>
+  <button class="tbtn" data-z="1" aria-label="تكبير الخط">أ+</button>
+  <button class="tbtn" data-lh aria-label="تباعد الأسطر"><svg class="lhic" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h12M9 12h12M9 18.5h12"/><path d="M4 7v10"/><path d="M1.8 9 4 6.8 6.2 9"/><path d="M1.8 15 4 17.2 6.2 15"/></svg></button>
+  </div></div>
+</div></header><div class="view"><section class="hero"><div class="wrap">
+  <p class="kick">دليل الكتاب المقدس</p>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس.</p>
 </div></section><main class="wrap"><div class="grid">${Array.from({length: 6}).map(() => '<div class="card sk" aria-hidden="true"><span class="sk-av"></span><span class="sk-l"></span><span class="sk-l s"></span></div>').join('')}</div></main></div>`;
 load().then(() => { route(); registerSW(); iosHint(); startFull(); }).catch(() => {
