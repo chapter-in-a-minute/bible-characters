@@ -597,7 +597,7 @@ function renderChar(id) {
 function wireCommon() {
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { query = ''; location.hash = b.dataset.go; if (location.hash === b.dataset.go || b.dataset.go === '#/') route(); });
   document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => {
-    zoom = +b.dataset.z === 0 ? 1 : Math.min(1.6, Math.max(0.85, +(zoom + (+b.dataset.z) * 0.1).toFixed(2))); store.set('zoom', zoom); applyPrefs();
+    zoom = +b.dataset.z === 0 ? 1 : Math.min(1.6, Math.max(0.7, +(zoom + (+b.dataset.z) * 0.05).toFixed(2))); store.set('zoom', zoom); applyPrefs();
   });
   document.querySelectorAll('[data-lh]').forEach(b => b.onclick = () => {
     lhi = (lhi + 1) % LM.length; store.set('lh', lhi); applyPrefs();
