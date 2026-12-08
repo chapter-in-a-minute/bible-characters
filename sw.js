@@ -1,14 +1,27 @@
 // Service worker: يخزّن التطبيق كله عند أول فتح ليعمل بدون إنترنت.
-const BUILD = '6a1b2c3d4e';
+const BUILD = '6a1b2c3d4f';
 const CACHE = 'bcx-' + BUILD;
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'appbar.css', 'appbar.js', 'manifest.webmanifest', 'data/characters.json', 'data/portraits.json', 'data/charbooks.json', 'fonts/markazi.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-48.png'];
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'appbar.css', 'appbar.js', 'manifest.webmanifest', 'data/portraits.json', 'data/charbooks.json', 'fonts/markazi.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-48.png'];
 self.addEventListener('install', e => { self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, {cache: 'reload'})).catch(() => null)))));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, {cache: 'no-cache'})).catch(() => null)))));
 });
+/* characters.json (٤ ميجا) بقى بره التثبيت: بيتنزّل في الخلفية بعد فتح الصفحة، ولو التطبيق طلبه قبل كده
+   بيجي من الشبكة ويتخزن في نفس الـfetch handler. */
+async function fillBig() {
+  const c = await caches.open(CACHE);
+  try {
+    const hit = await c.match('data/characters.json', { ignoreSearch: true });
+    if (hit) return;
+    const r = await fetch(new Request('data/characters.json'));
+    if (r && r.ok) await c.put('data/characters.json', r.clone());
+  } catch (err) { }
+}
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k.startsWith('bcx-') && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
+    await new Promise(r => setTimeout(r, 8000));
+    await fillBig();
   })());
 });
 self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });
