@@ -121,6 +121,11 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .bar span{flex:1}
 .bar button{border:0;border-radius:12px;min-height:40px;padding:0 14px;font-family:var(--head);font-weight:700;background:var(--gold);color:#1b1500}
 .bar button.x{background:rgba(255,255,255,.15);color:#fff;min-width:40px;padding:0}
+/* شريط التثبيت: مسافة سفلية بقدر ارتفاعه + يختفي مع النزول ويرجع مع الطلوع */
+body.has-ibar{padding-bottom:calc(var(--ibar-h,0px) + 12px)}
+.bar{transition:transform .24s cubic-bezier(.2,.7,.3,1),opacity .2s ease}
+.bar.ibar-hidden,.bar.ibar-out{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.bar{transition:none}}
 @media print{.top,.acts,.pn,.bar,.back{display:none}body{background:#fff}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:359px){.logo{font-size:12px}.tbtn{min-width:36px;font-size:14px}.top .row{gap:5px}}

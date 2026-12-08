@@ -660,23 +660,48 @@ function route() {
 
 /* ---------- install / offline / update ---------- */
 let deferred = null;
+/* شريط التثبيت: بياخد مسافة سفلية بقدر ارتفاعه، بيختفي مع النزول ويرجع مع الطلوع */
+function ibarPad(on, h) {
+  try {
+    if (on) { document.body.style.setProperty('--ibar-h', h + 'px'); document.body.classList.add('has-ibar'); }
+    else { document.body.classList.remove('has-ibar'); document.body.style.removeProperty('--ibar-h'); }
+  } catch (_) { }
+}
 function banner(html, id) {
   document.getElementById(id)?.remove();
-  const d = document.createElement('div'); d.className = 'bar'; d.id = id; d.setAttribute('role', 'status'); d.innerHTML = html; document.body.appendChild(d); return d;
+  const d = document.createElement('div'); d.className = 'bar'; d.id = id; d.setAttribute('role', 'status'); d.innerHTML = html; document.body.appendChild(d);
+  requestAnimationFrame(() => { if (document.body.contains(d)) ibarPad(true, Math.round(d.getBoundingClientRect().height) + 24); });
+  return d;
 }
+function dropBanner(b) {
+  if (!b) return;
+  b.classList.add('ibar-out');
+  setTimeout(() => { b.remove(); if (!document.querySelector('.bar')) ibarPad(false); }, 220);
+}
+(function () {
+  let lastY = 0, hid = false;
+  addEventListener('scroll', () => {
+    const b = document.querySelector('.bar');
+    if (!b) { lastY = pageYOffset || 0; return; }
+    const y = pageYOffset || 0;
+    if (y > lastY + 6 && y > 80 && !hid) { hid = true; b.classList.add('ibar-hidden'); }
+    else if (y < lastY - 6 && hid) { hid = false; b.classList.remove('ibar-hidden'); }
+    lastY = y;
+  }, { passive: true });
+})();
 addEventListener('beforeinstallprompt', e => {
   e.preventDefault(); deferred = e;
   if (store.get('instdismiss', 0)) return;
   const b = banner('<span>ثبّت التطبيق على جهازك ليفتح مثل أي تطبيق وبدون إنترنت.</span><button id="inst">تثبيت</button><button class="x" id="no" aria-label="إغلاق">×</button>', 'ibar');
-  b.querySelector('#inst').onclick = async () => { deferred.prompt(); await deferred.userChoice; b.remove(); };
-  b.querySelector('#no').onclick = () => { store.set('instdismiss', 1); b.remove(); };
+  b.querySelector('#inst').onclick = async () => { deferred.prompt(); await deferred.userChoice; dropBanner(b); };
+  b.querySelector('#no').onclick = () => { store.set('instdismiss', 1); store.set('iosdismiss', 1); dropBanner(b); };
 });
 function iosHint() {
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (!ios || standalone || store.get('iosdismiss', 0)) return;
   const b = banner('<span>للتثبيت على الآيفون أو الآيباد: اضغط زر المشاركة <b>⎋</b> في سفاري، ثم «إضافة إلى الشاشة الرئيسية».</span><button class="x" aria-label="إغلاق">×</button>', 'ibar');
-  b.querySelector('button').onclick = () => { store.set('iosdismiss', 1); b.remove(); };
+  b.querySelector('button').onclick = () => { store.set('iosdismiss', 1); store.set('instdismiss', 1); dropBanner(b); };
 }
 function markReady() { swReady = true; }
 async function registerSW() {
