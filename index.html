@@ -24,7 +24,7 @@
 <div id="app" aria-live="polite"></div>
 <footer class="appcredit"><p>تم تصميم وتطوير هذا التطبيق تحت إشراف القس تاوضروس ربيع ويصا وهدفه مساعدة الكاهن والخادم في خدمتهم</p></footer>
 <noscript>يحتاج التطبيق إلى تفعيل جافاسكريبت.</noscript>
-<script>
+<script>/* shield: مفيش skip تلقائي ومفيش reload تلقائي — الزرار هو اللي بيقرر */
 /* إصلاح ذاتي: لو التطبيق ما ظهرش بعد ٢٠ ثانية، نمسح كاش التطبيق ده بس (مش باقي التطبيقات)
    ونفكّ عامله هو، وبعدها تحميل واحد جديد. */
 (function(){var tried=false;try{tried=!!sessionStorage.getItem('bc-recover');}catch(e){}
@@ -41,7 +41,7 @@ setTimeout(function(){
       await Promise.all(rs.filter(function(r){return new URL(r.scope).pathname===B;}).map(function(r){return r.unregister();}));}catch(e){}
     try{var ks=await caches.keys();
       await Promise.all(ks.filter(function(k){return P.some(function(p){return k.indexOf(p)===0;});}).map(function(k){return caches.delete(k);}));}catch(e){}
-    location.reload();
+    void 0;
   })();
 },20000);})();
 </script>
