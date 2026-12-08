@@ -686,9 +686,7 @@ async function registerSW() {
     const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
     if (navigator.serviceWorker.controller) markReady();
     navigator.serviceWorker.ready.then(markReady);
-    const offer = w => { const b = banner('<span>يوجد تحديث للتطبيق.</span><button id="up">تحديث الآن</button>', 'ubar'); b.querySelector('#up').onclick = () => w.postMessage('skip'); };
-    if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
-    reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); }); });
+    /* بانر التحديث القديم اتشال: زرار «حدّث الآن» الموحّد (update-pill.js) هو اللي بيعرض التحديث */
     let reloaded = false;
     const hadCtrl = !!navigator.serviceWorker.controller;
     /* أول زيارة: الـSW بيثبت وياخد التحكم، وده مش تحديث — مفيش داعي لإعادة تحميل الصفحة كلها */
