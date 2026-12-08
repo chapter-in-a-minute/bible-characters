@@ -23,8 +23,10 @@
 <noscript>يحتاج التطبيق إلى تفعيل جافاسكربت.</noscript>
 <script>window.BC = { title: 'رجال الكتاب', key: 'men', data: '../data/men.json?v=p1b3c4014dc8e', lite: '../data/men-lite.json?v=p1b3c4014dc8e', portraits: '../data/portraits.json?v=p1b3c4014dc8e', charbooks: '../data/charbooks.json?v=p1b3c4014dc8e', bible: '../data/bible/', chars: '../data/k/men/p1b3c4014dc8e/', nchunks: 18, img: '../' };</script>
 <script>
-/* إصلاح ذاتي: إن لم يظهر التطبيق (نسخة قديمة محفوظة أو بيانات لم تُحمّل) نمسح الكاش والعامل ونعيد التحميل مرة واحدة. */
+/* إصلاح ذاتي: لو التطبيق ما ظهرش بعد ٢٠ ثانية، نمسح كاش التطبيق ده بس (مش باقي التطبيقات)
+   ونفكّ عامله هو، وبعدها تحميل واحد جديد. */
 (function(){var tried=false;try{tried=!!sessionStorage.getItem('bc-recover');}catch(e){}
+var B="/bible-characters/men/",P=["bcm-"];
 setTimeout(function(){
   var a=document.getElementById('app');if(!a)return;
   var t=a.textContent||'';
@@ -33,28 +35,38 @@ setTimeout(function(){
   try{sessionStorage.setItem('bc-recover','1');}catch(e){}
   a.innerHTML='<div class="empty">جارٍ إصلاح النسخة المحفوظة…</div>';
   (async function(){
-    try{var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){return r.unregister();}));}catch(e){}
-    try{var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k);}));}catch(e){}
+    try{var rs=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(rs.filter(function(r){return new URL(r.scope).pathname===B;}).map(function(r){return r.unregister();}));}catch(e){}
+    try{var ks=await caches.keys();
+      await Promise.all(ks.filter(function(k){return P.some(function(p){return k.indexOf(p)===0;});}).map(function(k){return caches.delete(k);}));}catch(e){}
     location.reload();
   })();
 },20000);})();
 </script>
-<script src="../app.js?v=tpl28c0" defer></script>
+<script src="../app.js?v=tpl28c1" defer></script>
 
 
 <script>
 /* أرقام إنجليزية */
 (function(){
   var map={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
-  function fix(root){ if(!root) return; var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),n;
-    while(n=w.nextNode()){ if(/[٠-٩]/.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(/[٠-٩]/g,function(d){return map[d];}); }}
-  function all(){ fix(document.body); }
-  document.addEventListener('DOMContentLoaded',all);
-  var k=0,t=setInterval(function(){ all(); if(++k>80) clearInterval(t); },250);
-  new MutationObserver(all).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+  function fixNode(n){ if(n && n.nodeValue && /[٠-٩]/.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(/[٠-٩]/g,function(d){return map[d];}); }
+  function fix(root){ if(!root) return; if(root.nodeType===3){ fixNode(root); return; }
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),n;
+    while(n=w.nextNode()) fixNode(n); }
+  document.addEventListener('DOMContentLoaded',function(){ fix(document.body); });
+  /* قبل كده: لفّة على الصفحة كلها كل ٢٥٠ مللي لمدة ٢٠ ثانية + لفّة كاملة مع أي تغيير.
+     دلوقتي: بيصلّح النص الجديد بس. */
+  new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){ var m=muts[i];
+      if(m.type==='characterData'){ fixNode(m.target); }
+      else { for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); }
+    }
+  }).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
 })();
 </script>
 <style>.appcredit{padding:20px 18px 30px;text-align:center}.appcredit p{color:#6b5d4d;font-size:.7rem;opacity:.85;line-height:1.7;margin:0}html[data-theme="dark"] .appcredit p{color:#b3a693}</style><footer class="appcredit"><p>تم تصميم وتطوير هذا التطبيق تحت إشراف القس تاوضروس ربيع ويصا وهدفه مساعدة الكاهن والخادم في خدمتهم</p></footer>
 <script src="/bible-characters/appbar.js" defer></script>
+<script src="/boot-guard.js" defer></script>
 </body>
 </html>

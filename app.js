@@ -183,7 +183,16 @@ async function openPassage(r, n) {
 }
 const openRef = i => openPassage(REFS[i], i + 1);
 const openVerse = v => openPassage(VERSES[v], 0);
-setTimeout(() => { if (navigator.connection && navigator.connection.saveData) return; (async () => { for (let b = 1; b <= 66; b++) { await bookData(b); await new Promise(r => setTimeout(r, 400)); } })(); }, 8000);
+/* نص الكتاب كامل (~١٦ ميجا، ٦٦ سفر) للاستخدام أوفلاين: كان بينزل مع كل فتحة للتطبيق،
+   فبقى مرة واحدة كل ٣ أيام، بعد ما التطبيق يهدى، وعلى شبكة مش ضعيفة. */
+setTimeout(() => {
+  const cn = navigator.connection || {};
+  if (cn.saveData || /(^|-)2g$/.test(cn.effectiveType || '')) return;
+  const K = SK + 'biblefull';
+  try { if (+localStorage.getItem(K) > Date.now() - 3 * 86400e3) return; } catch (_) { }
+  try { localStorage.setItem(K, String(Date.now())); } catch (_) { }
+  (async () => { for (let b = 1; b <= 66; b++) { await bookData(b); await new Promise(r => setTimeout(r, 400)); } })();
+}, 30000);
 document.addEventListener('click', e => { const b = e.target.closest('.rb'); if (b) { e.preventDefault(); openRef(+b.dataset.r); return; } const v = e.target.closest('.rv'); if (v) { e.preventDefault(); openVerse(+v.dataset.v); } });
 
 function applyPrefs() {
@@ -261,8 +270,10 @@ async function fetchRetry(url, tries) {
   throw new Error('net');
 }
 function loadChar(id) {
-  if (!CFG.chars) return Promise.reject(new Error('nochars'));
-  return fetchRetry(CFG.chars + id + '.json', 3).then(mergeChar);
+  const c = BY[id] || {};
+  const base = (c.gender === 'f' && CFG.charsF) ? CFG.charsF : (CFG.chars || CFG.charsM);
+  if (!base) return Promise.reject(new Error('nochars'));
+  return fetchRetry(base + id + '.json', 3).then(mergeChar);
 }
 let bgStarted = false; const FAILED = {};
 function startFull() {
@@ -283,7 +294,10 @@ function startFull() {
       if (query && document.getElementById('q')) renderHome(true);
     } catch (_) { bgStarted = false; }
   };
-  setTimeout(() => { (window.requestIdleCallback || (f => setTimeout(f, 0)))(run); }, 6000);
+  const cn = navigator.connection || {};
+  /* على شبكة ضعيفة أو وضع توفير البيانات منعبّاش بيانات في الخلفية: كل شخصية بتتحمّل لوحدها عند فتحها */
+  if (cn.saveData || /(^|-)2g$/.test(cn.effectiveType || '')) { bgStarted = false; return; }
+  setTimeout(() => { (window.requestIdleCallback || (f => setTimeout(f, 0)))(run); }, 20000);
 }
 
 function search(q) {
@@ -676,7 +690,9 @@ async function registerSW() {
     if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
     reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); }); });
     let reloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded) return; reloaded = true; location.reload(); });
+    const hadCtrl = !!navigator.serviceWorker.controller;
+    /* أول زيارة: الـSW بيثبت وياخد التحكم، وده مش تحديث — مفيش داعي لإعادة تحميل الصفحة كلها */
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || !hadCtrl) return; reloaded = true; location.reload(); });
     reg.update().catch(() => {});
   } catch (_) {}
 }
