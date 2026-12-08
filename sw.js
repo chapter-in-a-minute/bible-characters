@@ -1,7 +1,7 @@
 // Service worker: يخزّن التطبيق كله عند أول فتح ليعمل بدون إنترنت.
-const BUILD = '5f507f2dc0';
+const BUILD = '6a1b2c3d4e';
 const CACHE = 'bcx-' + BUILD;
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'data/characters.json', 'data/portraits.json', 'data/charbooks.json', 'fonts/markazi.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-48.png'];
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'appbar.css', 'appbar.js', 'manifest.webmanifest', 'data/characters.json', 'data/portraits.json', 'data/charbooks.json', 'fonts/markazi.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-48.png'];
 self.addEventListener('install', e => { self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, {cache: 'reload'})).catch(() => null)))));
 });
