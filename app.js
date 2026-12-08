@@ -354,8 +354,7 @@ function header(withSearch) {
     <a class="bk" href="${HOME}" data-back aria-label="رجوع"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""><span class="bl">رجوع</span></a>
     <h1>${esc(TITLE)}</h1>
     <p class="sub">${(window.BC && window.BC.key === 'men') ? 'رجال الكتاب المقدس' : (window.BC && window.BC.key === 'women') ? 'نساء الكتاب المقدس' : 'دليل شخصيات الكتاب المقدس'}</p>
-  </div></div></header>
-  <div class="wrap">
+  </div>
   <div class="row tools"><div class="tgroup">
     <button class="tbtn" data-z="-1" aria-label="تصغير الخط">أ−</button>
     <button class="tbtn zv" data-z="0" aria-label="إعادة الحجم الأصلي">${zp()}</button>
@@ -366,7 +365,7 @@ function header(withSearch) {
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ابحث باسم أو حدث أو سفر أو معنى…" value="${esc(query)}" aria-label="بحث في كل الشخصيات">
     <button class="clr" aria-label="مسح البحث">×</button></div>` : ''}
-  </div>`;
+  </div></header>`;
 }
 function card(c, toks) {
   const sn = toks ? snippet(c, toks) : '';

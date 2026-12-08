@@ -376,6 +376,10 @@ header.top a[aria-label="رجوع"]::before{content:"\203A";font-size:1.35em;lin
 /* هيدر فاتح زي اعرف */
 header.top{background:var(--bg,#f5efe3)!important;color:var(--ink,#2a1c12)!important;border-bottom:1.5px solid var(--gold,#b08a3a)!important;box-shadow:none!important}
 header.top .tbtn,header.top .logo,header.top .zv{background:var(--card,#fff)!important;color:var(--acc,#7c2233)!important;border:1px solid var(--line,#e2d6c2)!important;box-shadow:none!important}
+/* أدوات القراءة مقروءة في كل الحالات — حتى لو الصف مش جوه الستارة (نبيتي على أبيض بحدود ذهبية) */
+header.top .row.tools .tbtn,header.top .row.tools .tbtn.zv,.row.tools .tbtn,.row.tools .tbtn.zv{background:var(--card,#fff)!important;color:var(--acc,#7c2233)!important;border:1px solid var(--gold,#b08a3a)!important;box-shadow:0 2px 8px rgba(90,60,30,.10)!important}
+.row.tools .tbtn:active{background:var(--bg,#f5efe3)!important}
+.row.tools .tbtn svg{stroke:currentColor!important}
 header.top a[aria-label="personal"]{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 16px;
   border:1.5px solid var(--gold,#b08a3a);border-radius:999px;font-weight:800;font-size:1rem;line-height:1;text-decoration:none;white-space:nowrap;color:var(--acc,#7c2233)!important;background:var(--card,#fff)!important}
 
