@@ -696,11 +696,19 @@ addEventListener('beforeinstallprompt', e => {
   b.querySelector('#inst').onclick = async () => { deferred.prompt(); await deferred.userChoice; dropBanner(b); };
   b.querySelector('#no').onclick = () => { store.set('instdismiss', 1); store.set('iosdismiss', 1); dropBanner(b); };
 });
-function iosHint() {
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/* نص التثبيت بيتغيّر حسب الجهاز: آيفون/آيباد ← المشاركة، أندرويد ← قائمة المتصفح، كمبيوتر ← أيقونة شريط العنوان */
+function installHint() {
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  if (!ios || standalone || store.get('iosdismiss', 0)) return;
-  const b = banner('<span>للتثبيت على الآيفون أو الآيباد: اضغط زر المشاركة <b>⎋</b> في سفاري، ثم «إضافة إلى الشاشة الرئيسية».</span><button class="x" aria-label="إغلاق">×</button>', 'ibar');
+  if (standalone || store.get('instdismiss', 0) || store.get('iosdismiss', 0)) return;
+  if (deferred) return;                       /* فيه زرار تثبيت رسمي من المتصفح — مش محتاجين نص */
+  const ua = navigator.userAgent || '';
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /android/i.test(ua);
+  let msg;
+  if (ios) msg = 'للتثبيت على الآيفون أو الآيباد: اضغط زر المشاركة <b>⎋</b> في سفاري، ثم «إضافة إلى الشاشة الرئيسية».';
+  else if (android) msg = 'للتثبيت على أندرويد: افتح قائمة المتصفح <b>⋮</b> واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+  else msg = 'للتثبيت على الكمبيوتر: اضغط أيقونة التثبيت <b>⊕</b> في شريط العنوان، أو من قائمة المتصفح اختر «تثبيت التطبيق».';
+  const b = banner('<span>' + msg + '</span><button class="x" aria-label="إغلاق">×</button>', 'ibar');
   b.querySelector('button').onclick = () => { store.set('iosdismiss', 1); store.set('instdismiss', 1); dropBanner(b); };
 }
 function markReady() { swReady = true; }
@@ -741,7 +749,7 @@ $app.innerHTML = `<header class="top"><div class="wrap">
   <p class="kick">دليل الكتاب المقدس</p>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس.</p>
 </div></section><main class="wrap"><div class="grid">${Array.from({length: 6}).map(() => '<div class="card sk" aria-hidden="true"><span class="sk-av"></span><span class="sk-l"></span><span class="sk-l s"></span></div>').join('')}</div></main></div>`;
-load().then(() => { route(); registerSW(); iosHint(); startFull(); }).catch(() => {
+load().then(() => { route(); registerSW(); setTimeout(installHint, 1200); startFull(); }).catch(() => {
   if (recoverOnce()) { $app.innerHTML = '<div class="empty">جارٍ إصلاح النسخة المحفوظة…</div>'; return; }
   $app.innerHTML = '<div class="empty">تعذّر تحميل البيانات.<br><button id="retry">إعادة المحاولة</button></div>';
   const b = document.getElementById('retry'); if (b) b.onclick = () => location.reload();
