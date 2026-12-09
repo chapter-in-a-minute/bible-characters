@@ -100,3 +100,31 @@ html .appbar-chip .appbar-back::before{content:"\2039";font-size:17px;line-heigh
 html .appbar-chip.has-back .appbar-back{display:inline-flex}
 html .appbar-chip .appbar-back:active{transform:scale(.97)}
 @media (prefers-reduced-motion: reduce){html .appbar-chip{transition:none!important}}
+
+/* ===== توحيد الشكل مع يومية: رأس بنفس الترتيب، كروت بنفس اللمسة، إيقاع فراغات ١٢/٢٤ ===== */
+:root{--u-hi:rgba(255,255,255,.62);--u-sh:0 6px 16px rgba(90,60,30,.14);--u-ins:inset 0 1px 0 rgba(255,255,255,.9);--u-gold:var(--gold,#b08d3f)}
+:root[data-theme=dark]{--u-hi:rgba(255,255,255,.07);--u-sh:0 6px 16px rgba(0,0,0,.5);--u-ins:inset 0 1px 0 rgba(255,255,255,.08)}
+/* الرأس: رجوع يمين تحت زرار الوضع الليلي، والأيقونة والعنوان في النص بنفس الموضع في كل الشاشات */
+html body header.top .tplhead{position:relative}
+html body header.top .tplhead .bk{min-height:84px!important;height:84px!important}
+html body header.top .tplhead .bk:not(.plain) .bl{position:absolute!important;right:0!important;left:auto!important;top:56px!important;margin:0!important;height:34px!important;min-width:78px!important;padding:0 16px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;font-size:calc(14px*var(--z,1))!important;font-weight:700!important;border:1.5px solid var(--u-gold)!important;border-radius:999px!important;background-color:var(--card,#fffdf7)!important;background-image:linear-gradient(180deg,var(--u-hi),rgba(255,255,255,0) 60%)!important;box-shadow:0 3px 9px rgba(90,60,30,.18),var(--u-ins)!important}
+html body header.top .tplhead .moon{width:44px!important;height:44px!important;top:2px!important;box-shadow:0 3px 10px rgba(90,60,30,.16),var(--u-ins)!important}
+html body header.top .tplhead h1{margin-top:10px!important}
+html body header.top .row.tools{margin-top:12px!important}
+html body header.top .row.tools .tbtn{min-height:44px!important;background-image:linear-gradient(180deg,var(--u-hi),rgba(255,255,255,0) 60%)!important;box-shadow:0 3px 9px rgba(90,60,30,.16),var(--u-ins)!important}
+html body header.top .search{margin-top:12px!important}
+html body header.top .search input{border:1.5px solid var(--u-gold)!important;background-image:linear-gradient(180deg,var(--u-hi),rgba(255,255,255,0) 60%)!important;box-shadow:0 3px 9px rgba(90,60,30,.12),var(--u-ins)!important}
+/* الكروت: حد ذهبي ١٫٥px، نصف قطر ٢٠، ظل ناعم، لمعان علوي — الصور والبيانات زي ما هي */
+html body .card,html body .ecard,html body .srow,html body .secb,html body .act,html body .back,html body .chip,html body .tab:not([aria-current=true]){border:1.5px solid var(--u-gold)!important;box-shadow:var(--u-sh),var(--u-ins)!important}
+html body .card,html body .ecard,html body .srow,html body .secb{border-radius:20px!important;background-image:linear-gradient(180deg,var(--u-hi),rgba(255,255,255,0) 62%),linear-gradient(180deg,var(--es,transparent),var(--surface,transparent) 62%)!important}
+html body .act,html body .back,html body .chip,html body .tab{background-image:linear-gradient(180deg,var(--u-hi),rgba(255,255,255,0) 60%)!important;min-height:46px!important}
+html body .act,html body .back{border-radius:999px!important}
+html body .ecard{min-height:72px!important}
+/* إيقاع الفراغات: ١٢ جوه المجموعة، ٢٤ بين المجموعات */
+html body .eras,html body .grid{gap:12px!important}
+html body .filters,html body .acts{gap:12px!important}
+html body .subhead{margin-top:24px!important;margin-bottom:12px!important}
+html body .era,html body .era.mo{margin-top:24px!important}
+html body .sec{margin-top:24px!important}
+html body .secb{margin-top:12px!important}
+html body .foot{margin-top:24px!important}
