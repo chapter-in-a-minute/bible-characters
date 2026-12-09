@@ -363,7 +363,7 @@ header.top a[aria-label="رجوع"]::before{content:"\203A";font-size:1.35em;lin
   padding:14px 10px!important;border:1.5px solid var(--gold,#b08a3a)!important;border-radius:20px!important;
   box-shadow:0 8px 20px rgba(90,60,30,.14)!important;background:var(--card,#fff)!important}
 .pick .pd{display:none!important}
-.pick .pt{font-size:.95rem!important;margin:0!important;line-height:1.35}
+.pick .pt{font-size:.95rem!important;margin:0!important;line-height:1.6!important;background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;width:auto!important;height:auto!important;padding:0 2px!important}
 .pick::before{content:"";display:block;width:58px;height:58px;border-radius:50%;
   background-image:var(--pic);background-repeat:no-repeat;background-position:center;background-size:54% auto;
   background-color:var(--gold,#b08a3a);box-shadow:0 0 0 3px var(--card,#fff),0 0 0 4.5px var(--gold,#b08a3a)}
