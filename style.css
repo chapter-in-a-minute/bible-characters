@@ -684,3 +684,22 @@ header.top .tplhead::after{margin:14px 14px 0!important}
 .cpk .av{flex:none}
 .cpk small{color:var(--mut);font-size:calc(11.5px*var(--z));white-space:nowrap}
 .cpk .av{width:40px;height:40px;font-size:17px;background:var(--wash);color:var(--acc);box-shadow:none}
+
+/* ===== صف الأدوات الأربعة + دايرة الوضع: مطابق لنسخة اعرف/شخصيات بالظبط =====
+   أربع حبات ٤٤×٤٤ جوّه مسار رمادي واحد، فرق ١٠px، والدائرة ٤٤×٤٤ على ٢٤px من اليمين و١٨px من فوق. */
+header.top .row.tools{display:flex!important;justify-content:center!important;align-items:center!important;gap:10px!important;
+  width:100%!important;height:auto!important;margin:12px 0 6px!important;padding:0!important;overflow:visible!important}
+header.top .row.tools .tgroup{display:flex!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;
+  gap:10px!important;width:auto!important;max-width:none!important;height:46px!important;margin:0!important;padding:0 5px!important;
+  border:1px solid rgba(229,189,106,.85)!important;border-radius:999px!important;background:rgba(0,0,0,.16)!important;
+  box-shadow:0 3px 10px rgba(0,0,0,.18)!important;overflow:visible!important}
+header.top .row.tools .tgroup .tbtn{flex:0 0 auto!important;position:static!important;display:inline-flex!important;
+  align-items:center!important;justify-content:center!important;width:44px!important;min-width:44px!important;max-width:44px!important;
+  height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border:1px solid #b08d3f!important;
+  border-radius:12px!important;background:#fffdf7!important;color:#7c2233!important;box-shadow:0 2px 8px rgba(90,60,30,.1)!important;
+  font-size:15px!important;line-height:1!important}
+header.top .row.tools .tgroup .tbtn.zv{width:auto!important;min-width:52px!important;max-width:60px!important;padding:0 6px!important}
+html[data-theme="dark"] header.top .row.tools .tgroup .tbtn{background:#241d17!important;color:#d08a97!important;border-color:#d9b36a!important;box-shadow:0 2px 8px rgba(0,0,0,.35)!important}
+html[data-theme="dark"] header.top .row.tools .tgroup .tbtn svg{stroke:currentColor!important;color:inherit!important}
+header.top .moon,header.top .tbtn.thm{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;
+  top:26px!important;inset-inline-start:auto!important;inset-inline-end:8px!important;left:auto!important;right:8px!important}

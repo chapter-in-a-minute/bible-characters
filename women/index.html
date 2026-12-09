@@ -71,5 +71,24 @@ setTimeout(function(){
 <script src="/bible-characters/appbar.js" defer></script>
 <script src="/boot-guard.js" defer></script>
 <script src="/update-pill.js" defer></script>
+<style id="back-pill">/* حبة «رجوع» موحّدة 78×34 تحت زر الوضع الداكن على اليمين */
+#backPill{position:absolute;width:78px!important;min-width:78px!important;height:34px!important;min-height:34px!important;max-height:34px!important;box-sizing:border-box;border-radius:999px;border:1px solid #a97b22;background:#fffdf8;color:#7c2233;display:inline-flex;align-items:center;justify-content:center;gap:4px;font:800 14px/1 "Almarai",system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;z-index:60;padding:0}
+#backPill::before{content:"\2039";font-size:17px;line-height:1;color:#a97b22}
+html[data-theme=dark] #backPill{background:#241d17;border-color:rgba(217,179,106,.75);color:#d08a97}
+html[data-theme=dark] #backPill::before{color:#d9b36a}
+</style>
+<a id="backPill" class="bkhub" href="/bible-characters/" aria-label="رجوع">رجوع</a>
+<script>/* حبة الرجوع: تحت دايرة الوضع على اليمين، وبترجع لنفس هدف رجوع التطبيق */
+(function(){var p=document.getElementById('backPill');if(!p)return;
+function place(){var t=document.querySelector('.moon,.tbtn.thm,[data-theme-toggle]');
+ var W=document.documentElement.clientWidth||390;
+ if(t){var r=t.getBoundingClientRect();if(r.width>0){p.style.setProperty('top',Math.round(r.bottom+10+(window.pageYOffset||0))+'px','important');p.style.setProperty('right',Math.round(W-r.right)+'px','important');return}}
+ p.style.setProperty('top','8px','important');p.style.setProperty('right','14px','important');}
+function hideLbl(){var lbs=document.querySelectorAll('a.bk .bl,a.bk .lbl');for(var i=0;i<lbs.length;i++)lbs[i].style.setProperty('display','none','important')}
+function href(){var a=document.querySelector('a.bk[data-back]');var h=a&&a.getAttribute('href');if(h&&h!=='#')p.setAttribute('href',h)}
+function all(){place();hideLbl();href()}
+all();setTimeout(all,250);setTimeout(all,900);setTimeout(all,1800);setTimeout(all,3000);setTimeout(all,4500);
+try{new MutationObserver(function(){place();hideLbl();href()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+addEventListener('resize',place,{passive:true});})();</script>
 </body>
 </html>
