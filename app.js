@@ -354,17 +354,27 @@ function snippet(c, toks) {
    ومن جوه حرف/عصر يرجع للترتيب، ومن الترتيب نفسه يرجع لبره (اعرف أو الرئيسية). */
 function upHref() {
   const h = decodeURIComponent(location.hash || '');
-  const list = '#' + ((typeof mode === 'string' && mode) ? mode : (store.get('homeMode', 'time') || 'time'));
+  const list = '#/' + ((typeof mode === 'string' && mode) ? mode : (store.get('homeMode', 'time') || 'time'));
   if (/^#\/c\//.test(h)) return list;
   if (/^#\/s\//.test(h)) return list;
-  if (/^#\/(time|alpha)\/.+/.test(h)) return '#' + h.split('/')[1];
+  if (/^#\/(time|alpha)\/.+/.test(h)) return '#/' + h.split('/')[1];
   return HOME;
+}
+/* يحدّث زر الرجوع في الشريط العلوي بعد أي تغيير في المسار (بحث/سيرة) من غير إعادة رسم الهيدر */
+function syncBack() {
+  const a = document.querySelector('header .bk[data-back]');
+  if (!a) return;
+  const t = upHref(), has = t.charAt(0) === '#';
+  a.setAttribute('href', t);
+  a.classList.toggle('plain', !has);
+  if (has) { a.removeAttribute('aria-hidden'); a.removeAttribute('tabindex'); }
+  else { a.setAttribute('aria-hidden', 'true'); a.setAttribute('tabindex', '-1'); }
 }
 function header(withSearch) {
   return `<header class="top"><div class="wrap">
     <div class="tplhead">
     <button class="moon" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '\u2600' : '\u263e'}</button>
-    ${AT_ROOT ? `<span class="bk" aria-hidden="true" style="pointer-events:none"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""></span>` : `<a class="bk" href="${upHref()}" data-back aria-label="رجوع"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""><span class="bl">رجوع</span></a>`}
+    ${(() => { const t = upHref(), has = t.charAt(0) === '#'; return `<a class="bk${has ? '' : ' plain'}" href="${t}" data-back aria-label="رجوع"${has ? '' : ' aria-hidden="true" tabindex="-1"'}><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""><span class="bl">رجوع</span></a>`; })()}
     <h1>${esc(TITLE)}</h1>
     <p class="sub">${(window.BC && window.BC.key === 'men') ? 'رجال الكتاب المقدس' : (window.BC && window.BC.key === 'women') ? 'نساء الكتاب المقدس' : 'دليل شخصيات الكتاب المقدس'}</p>
   </div>
@@ -501,6 +511,7 @@ function wireHome() {
     document.getElementById('body').innerHTML = homeBody();
     wireJumps();
     history.replaceState(null, '', query ? '#/s/' + encodeURIComponent(query) : '#/' + mode + (sub ? '/' + encodeURIComponent(sub) : ''));
+    syncBack();
   });
   q.addEventListener('keydown', e => { if (e.key === 'Enter') q.blur(); });
   document.getElementById('body').addEventListener('click', ev => {
@@ -622,6 +633,7 @@ function renderChar(id) {
   spy();
 }
 function wireCommon() {
+  syncBack();
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { query = ''; location.hash = b.dataset.go; if (location.hash === b.dataset.go || b.dataset.go === '#/') route(); });
   document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => {
     zoom = +b.dataset.z === 0 ? 1 : Math.min(1.6, Math.max(0.7, +(zoom + (+b.dataset.z) * 0.05).toFixed(2))); store.set('zoom', zoom); applyPrefs();
@@ -666,7 +678,7 @@ function route() {
   if (HSTK[HSTK.length - 1] !== h) HSTK.push(h);
   let m;
   if ((m = h.match(/^#\/c\/(\w+)/))) renderChar(m[1]);
-  else if ((m = h.match(/^#\/(time|alpha)(?:\/(.+))?$/))) { mode = m[1]; sub = m[2] ? decodeURIComponent(m[2]) : ''; if (!document.getElementById('q')) query = ''; renderHome(false); window.scrollTo(0, 0); }
+  else if ((m = h.match(/^#\/(time|alpha)(?:\/(.+))?$/))) { mode = m[1]; sub = m[2] ? decodeURIComponent(m[2]) : ''; if (!m[2]) query = ''; renderHome(false); window.scrollTo(0, 0); }
   else if ((m = h.match(/^#\/s\/(.*)/))) { query = m[1]; sub = ''; renderHome(false); window.scrollTo(0, 0); }
   else { renderPick(); window.scrollTo(0, 0); }
 }
@@ -748,7 +760,7 @@ applyPrefs();
 $app.innerHTML = `<header class="top"><div class="wrap">
     <div class="tplhead">
     <button class="moon" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '\u2600' : '\u263e'}</button>
-    ${AT_ROOT ? `<span class="bk" aria-hidden="true" style="pointer-events:none"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""></span>` : `<a class="bk" href="${upHref()}" data-back aria-label="رجوع"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""><span class="bl">رجوع</span></a>`}
+    ${(() => { const t = upHref(), has = t.charAt(0) === '#'; return `<a class="bk${has ? '' : ' plain'}" href="${t}" data-back aria-label="رجوع"${has ? '' : ' aria-hidden="true" tabindex="-1"'}><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""><span class="bl">رجوع</span></a>`; })()}
     <h1>${esc(TITLE)}</h1>
     <p class="sub">${(window.BC && window.BC.key === 'men') ? 'رجال الكتاب المقدس' : (window.BC && window.BC.key === 'women') ? 'نساء الكتاب المقدس' : 'دليل شخصيات الكتاب المقدس'}</p>
   </div>

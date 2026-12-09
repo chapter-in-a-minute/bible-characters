@@ -18,6 +18,12 @@
 <meta name="apple-mobile-web-app-title" content="شخصيات الكتاب">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="appbar.css">
+<style>/* الشريط ثابت دايماً: مفيش اختفاء مع النزول ولا شريط بديل */
+html.appbar-hidden header[data-appbar],html.appbar-hidden #app header[data-appbar],html.appbar-hidden #app .wrap header[data-appbar]{transform:translateY(0)!important}
+html.appbar-hidden [data-subbar],html.appbar-hidden #app [data-subbar]{transform:translateY(0)!important}
+html.appbar-hidden .appbar-chip{transform:translateY(-102%)!important;pointer-events:none!important}
+</style>
 <style>.appcredit{padding:18px 16px 30px;text-align:center}.appcredit p{color:#6b5d4d;font-size:.7rem;opacity:.85;line-height:1.7;margin:0}html[data-theme="dark"] .appcredit p{color:#b3a693}</style>
 </head>
 <body>
@@ -46,7 +52,8 @@ setTimeout(function(){
 },20000);})();
 </script>
 <script>window.BC = { title: 'شخصيات الكتاب', lite: 'data/characters-lite.json?v=tpl28c0', data: 'data/characters.json', portraits: 'data/portraits.json', charbooks: 'data/charbooks.json', bible: 'data/bible/', charsM: 'data/k/men/p1b3c4014dc8e/', charsF: 'data/k/women/pe84ae420cd6a/' };</script>
-<script src="app.js?v=tpl28c3" defer></script>
+<script src="app.js?v=tpl28c4" defer></script>
+<script src="appbar.js" defer></script>
 
 
 <script>
