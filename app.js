@@ -467,6 +467,37 @@ function filtersHtml() {
   const f = [['all', 'الكل'], ['ot', 'العهد القديم'], ['nt', 'العهد الجديد'], ['fav', '★ المفضلة'], ['unread', 'لم أقرأها']];
   return `<div class="filters" role="group" aria-label="تصفية">${f.map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join('')}</div>`;
 }
+/* ===== تبديل طريقتي العرض في نفس الصفحة ===== */
+function picksHtml(active) {
+  const one = (k, t, d) => `<a class="pick${active === k ? ' on' : ''}" href="#/${k}"${active === k ? ' aria-current="true"' : ''}><span class="pt">${t}</span><span class="pd">${d}</span></a>`;
+  return `<div class="picks${active ? ' has' : ''}" role="group" aria-label="طريقة العرض">${one('time', 'ترتيب زمني', 'حسب عصور القصة، من الخليقة إلى الكنيسة الأولى')}${one('alpha', 'ترتيب أبجدي', 'كل الشخصيات حسب الحرف الأول من الاسم')}</div>`;
+}
+function wirePicks() {
+  const box = document.getElementById('pickbody');
+  if (!box) return;
+  const cards = [...document.querySelectorAll('.picks .pick')];
+  const list = DATA.characters;
+  let cur = '';
+  const draw = m => {
+    cur = m;
+    cards.forEach(a => { const on = a.getAttribute('href') === '#/' + m; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    const p = document.querySelector('.picks'); if (p) p.classList.toggle('has', !!m);
+    box.innerHTML = m === 'alpha' ? alphaIndex(list) : m === 'time' ? timeIndex(list) : '';
+    if (!m) return;
+    const hd = document.querySelector('header.top');
+    const off = (hd ? hd.offsetHeight : 64) + 10;
+    if (box.getBoundingClientRect().top > innerHeight * 0.5)
+      scrollTo({ top: Math.max(0, box.getBoundingClientRect().top + scrollY - off), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  };
+  cards.forEach(a => a.addEventListener('click', ev => {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
+    ev.preventDefault();
+    const m = a.getAttribute('href').slice(2);
+    const was = (location.hash === '#/alpha' || location.hash === '#/time');
+    draw(cur === m ? '' : m);
+    try { if (cur) { was ? history.replaceState(null, '', '#/' + cur) : history.pushState(null, '', '#/' + cur); } else history.replaceState(null, '', '#/'); } catch (_) { }
+  }));
+}
 function renderPick() {
   document.body.className = ''; window.onscroll = null; query = ''; filter = 'all';
   const n = DATA.characters.length;
@@ -474,12 +505,10 @@ function renderPick() {
   <p class="kick">دليل الكتاب المقدس</p>
   <p>سيرة كل شخصية بمراجعها: معنى الاسم، القصة، الأحداث، والدرس. اختر طريقة العرض:</p>
   <div class="stats"><span class="pill">${ar(n)} شخصية</span><span class="pill">${ar(read.size)} مقروءة</span></div></div></section><main class="wrap">
-  <div class="picks">
-  <a class="pick" href="#/time"><span class="pt">ترتيب زمني</span><span class="pd">حسب عصور القصة، من الخليقة إلى الكنيسة الأولى</span></a>
-  <a class="pick" href="#/alpha"><span class="pt">ترتيب أبجدي</span><span class="pd">كل الشخصيات حسب الحرف الأول من الاسم</span></a>
-  </div>
+  ${picksHtml('')}
+  <div id="pickbody"></div>
   <p class="foot">يكبر الدليل مع استمرار البحث، وتُضاف الشخصيات الجديدة تلقائيًا عند التحديث.</p></main></div>`;
-  wireCommon();
+  wireCommon(); wirePicks();
 }
 function renderHome(keepFocus) {
   document.body.className = (sub || query) ? '' : 'idx'; window.onscroll = null;

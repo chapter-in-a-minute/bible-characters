@@ -598,3 +598,14 @@ header.top .tplhead::after{margin:14px 14px 0!important}
 /* اسم أبونا في فوتر الحقوق: نبيتي العناوين، ودرجة فاتحة منه في الدارك */
 .appcredit .credit-n{color:var(--acc,#7c2233)}
 :root[data-theme=dark] .appcredit .credit-n{color:#d08a97}
+
+/* ===== تبديل طريقتي العرض في نفس الصفحة (كارت يلغي التاني) ===== */
+.picks .pick{position:relative}
+.picks .pick.on{border-color:var(--gold,#b08a3a)!important;background:var(--goldsoft,#f3e6c4)!important;
+  box-shadow:0 0 0 2.5px var(--gold,#b08a3a),0 10px 24px rgba(90,60,30,.18)!important}
+.picks .pick.on .pt{color:var(--ink)!important}
+.picks .pick.on::after{content:"\2713";position:absolute;top:8px;inset-inline-start:8px;width:24px;height:24px;
+  border-radius:50%;background:var(--gold,#b08a3a);color:#fff;font-size:14px;font-weight:800;line-height:24px;text-align:center}
+.picks.has .pick:not(.on){opacity:.72}
+#pickbody:not(:empty){margin-top:6px;animation:aerfRise .4s cubic-bezier(.2,.75,.3,1) both}
+@media (prefers-reduced-motion: reduce){#pickbody:not(:empty){animation:none}}
