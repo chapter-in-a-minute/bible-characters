@@ -590,3 +590,7 @@ header.top .row.tools{background:transparent!important;border:0!important;box-sh
 /* ===== ضبط ارتفاع الهيدر على مقاس النموذج (زي الفصل) ===== */
 header.top{padding:calc(env(safe-area-inset-top) + 10px) 0 2px!important}
 header.top .tplhead::after{margin:14px 14px 0!important}
+
+/* زر الرجوع في الستارة: مخفي وبيبان أول ما يبقى فيه حاجة نرجع لها (بحث/سيرة) */
+.tplhead .bk.plain{pointer-events:none}
+.tplhead .bk.plain .bl{display:none}

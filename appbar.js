@@ -49,7 +49,7 @@
   function ensureChip() {
     if (!H) return;
     var t = H.querySelector('h1');
-    var txt = t ? (t.textContent || '').trim() : '';
+    var txt = (H.getAttribute('data-chip') || (t ? (t.textContent || '') : '')).trim();
     var back = headerBack();
     if (!txt && !back) return;
     if (!chip || !document.body.contains(chip)) {
