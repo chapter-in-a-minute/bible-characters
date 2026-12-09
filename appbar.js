@@ -135,3 +135,18 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+/* رجوع في كل الصفحات الداخلية: الرئيسية بس بتفضل من غير رجوع */
+(function(){
+  function home(){var p=location.pathname.replace(/index\.html$/,'');var h=location.hash;return p==='/bible-characters/'&&(!h||h==='#'||h==='#/');}
+  function fix(){
+    var h=home();document.documentElement.classList.toggle('bc-home',h);
+    var b=document.querySelector('header .bk.plain');if(!b)return;
+    if(h){b.setAttribute('aria-hidden','true');b.setAttribute('tabindex','-1');}
+    else{b.removeAttribute('aria-hidden');b.removeAttribute('tabindex');}
+  }
+  window.addEventListener('hashchange',function(){setTimeout(fix,0);});
+  window.addEventListener('popstate',function(){setTimeout(fix,0);});
+  try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+})();
