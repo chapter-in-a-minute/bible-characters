@@ -104,6 +104,20 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .tl li::before{content:attr(data-n);position:absolute;right:0;top:3px;width:30px;height:30px;border-radius:50%;background:var(--e2);color:#fff;font-family:var(--head);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 0 0 4px var(--es)}
 .tl li::after{content:"";position:absolute;right:14px;top:38px;bottom:4px;width:2px;background:var(--line)}
 .tl li:last-child::after{display:none}
+/* ---------- رحلة الشخصية: خط زمني بالآيات ---------- */
+.jr{list-style:none;margin:0;padding:0}
+.jr .js{position:relative;padding:0 44px 22px 0}
+.jr .js:last-child{padding-bottom:2px}
+.jr .js::after{content:"";position:absolute;right:14px;top:36px;bottom:2px;width:2px;background:var(--line)}
+.jr .js:last-child::after{display:none}
+.jr .jh{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-height:30px;margin:0 0 10px;position:relative}
+.jr .jn{position:absolute;right:-44px;top:0;width:30px;height:30px;border-radius:50%;background:var(--e2);color:#fff;font-family:var(--head);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 0 0 4px var(--es)}
+.jr .jh h3{flex:none;min-width:0;margin:0;font-family:var(--head);font-weight:800;font-size:calc(17px*var(--z));color:var(--et);line-height:1.35}
+.jr .jc{flex:none;font-family:var(--head);font-weight:600;font-size:calc(12.5px*var(--z));color:var(--ink2);white-space:nowrap}
+.jr .jvs{display:flex;flex-wrap:wrap;gap:8px}
+.jr .jv{min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding:6px 14px;border-radius:12px;font-family:var(--head);font-weight:600;font-size:calc(15px*var(--z));line-height:1.2;white-space:nowrap}
+@media(max-width:480px){.jr .js{padding:0 38px 20px 0}.jr .jn{right:-38px;width:28px;height:28px;font-size:12px}.jr .js::after{right:13px}.jr .jh h3{font-size:calc(16px*var(--z))}.jr .jv{min-height:46px;padding:6px 12px;font-size:calc(14.5px*var(--z))}}
+
 .lesson{position:relative;background:var(--es);border-radius:var(--r);border-inline-start:5px solid var(--e2);padding:20px 22px 20px 20px;font-size:calc(20px*var(--z));line-height:calc(1.4*var(--lm,1));font-weight:500}
 .lesson::before{content:"\201D";position:absolute;inset-inline-end:14px;top:-6px;font-family:var(--head);font-weight:800;font-size:76px;line-height:1;color:var(--e2);opacity:.28}
 .lesson .l{font-family:var(--head);font-weight:800;color:var(--et);font-size:calc(14px*var(--z));margin-bottom:2px}

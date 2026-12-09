@@ -618,6 +618,39 @@ function renderChar(id) {
   const nMv = mvIdx.length, tStory = mvIdx.reduce((n, i) => n + (parts ? mins(parts[i].filter(x => x.k === 's').map(x => x.t).join(' ')) : mins(paras[i])), 0);
   const sec = (key, title, inner, info) => `<section class="sec" id="s-${esc(key)}" data-sec="${esc(key)}"${secOpen[key] === false ? ' data-open="0"' : ''}><h2><button class="sech" aria-expanded="${secOpen[key] === false ? 'false' : 'true'}"><span class="st">${title}</span>${info ? `<small class="si">${info}</small>` : ''}<i class="chev" aria-hidden="true"></i></button></h2><div class="secb">${inner}</div></section>`;
   const extraF = () => (c.sections || []).map(s => sec('x-' + s.title, esc(s.title), (s.paras || []).map(p => `<p>${cite(p)}</p>`).join('') + (s.items ? `<ul>${s.items.map(x => `<li>${cite(x)}</li>`).join('')}</ul>` : ''))).join('');
+
+  /* ---------- رحلة الشخصية: كل آية في السيرة، بترتيب أسفار الكتاب، على مراحل ---------- */
+  const jStage = () => {
+    const out = [];
+    if (parts) parts.forEach((pp, i) => {
+      let h = '';
+      const t = pp.filter(x => x.k === 's').map((x, n) => { let s = clean(x.t); if (n === 0) { const l = lab(s); h = l[0]; s = l[1]; } return s; })
+        .concat(pp.filter(x => x.k === 'r' && x.to === i).map(x => clean(x.t)));
+      out.push({h, t});
+    });
+    else paras.forEach(p => { const l = lab(clean(p)); out.push({h: l[0], t: [l[1]]}); });
+    return out;
+  };
+  const jRefs = t => splitRefs(t).filter(p => p.r).map(p => { const pr = parseRef(p.r); return pr ? {t: p.r, p: pr} : null; }).filter(Boolean);
+  const jKey = r => r.p.map(x => x.b + '.' + x.segs.map(g => g.join('-')).join('_')).join('|');
+  const jCmp = (a, b) => {
+    const x = [a.p[0].b, a.p[0].segs[0][0], a.p[0].segs[0][1]], y = [b.p[0].b, b.p[0].segs[0][0], b.p[0].segs[0][1]];
+    for (let k = 0; k < 3; k++) if (x[k] !== y[k]) return x[k] - y[k];
+    return 0;
+  };
+  const jRows = (() => {
+    const seen = new Set(), rows = [];
+    jStage().forEach(st => {
+      const rr = [];
+      st.t.forEach(t => jRefs(t).forEach(r => { const k = jKey(r); if (seen.has(k)) return; seen.add(k); rr.push(r); }));
+      rr.sort(jCmp);
+      if (rr.length) rows.push({h: st.h || 'المرحلة ' + ar(rows.length + 1), rr});
+    });
+    return rows;
+  })();
+  const jCount = jRows.reduce((n, r) => n + r.rr.length, 0);
+  const jNum = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? ar(n) + ' ' + few : ar(n) + ' ' + many;
+  const jHtml = () => jRows.map((r, i) => `<li class="js"><div class="jh"><span class="jn" aria-hidden="true">${ar(i + 1)}</span><h3>${esc(r.h)}</h3><small class="jc">${jNum(r.rr.length, 'آية واحدة', 'آيتان', 'آيات', 'آية')}</small></div><div class="jvs">${r.rr.map(x => { VERSES.push({t: x.t, p: x.p}); return `<button class="rv jv" data-v="${VERSES.length - 1}" aria-label="النص الكتابي: ${esc(x.t)}">${esc(x.t)}</button>`; }).join('')}</div></li>`).join('');
   $app.innerHTML = header(false) + `<div class="prog" id="prog" aria-hidden="true"></div><main class="wrap tn view" style="--h:${hue(c.era)}"><div class="col">
   <a class="back" href="#/${store.get('homeMode', 'time')}">→ كل الشخصيات</a>
   ${PORT[c.id] ? `<figure class="pt"><img src="${IMG_BASE + PORT[c.id].f}" alt="${esc(c.name)}" width="880" height="440" loading="eager" decoding="async"></figure>` : ''}
@@ -630,6 +663,7 @@ function renderChar(id) {
   ${paras.length ? sec('story', 'القصة', `<div class="story">${storyHtml()}</div>`, parts ? `${ar(nMv)} مقاطع · نحو ${ar(tStory)} دقيقة قراءة · السيرة مروية بالترتيب بلا تفسير` : `${ar(nMv)} مقاطع · نحو ${ar(tStory)} دقيقة قراءة`) : ''}
   ${parts ? sec('weave', 'القصة مع التأمل', `<div class="story weave">${weaveHtml()}</div>`, `${ar(nRef)} تأملات بجانب المقاطع التي تشرحها · القصة نفسها بالترتيب`) : ''}
   ${(c.events || []).length ? sec('events', 'أهم الأحداث', `<ol class="tl">${c.events.map((x, k) => `<li data-n="${ar(k + 1)}">${cite(x)}</li>`).join('')}</ol>`, `${ar(c.events.length)} أحداث: من «${esc(stripRefs(c.events[0]))}» إلى «${esc(stripRefs(c.events[c.events.length - 1]))}»`) : ''}
+  ${jRows.length ? sec('journey', 'رحلة الشخصية', `<ol class="jr">${jHtml()}</ol>`, `${jNum(jRows.length, 'مرحلة واحدة', 'مرحلتان', 'مراحل', 'مرحلة')} · ${jNum(jCount, 'آية واحدة', 'آيتان', 'آيات', 'آية')} بترتيب أسفار الكتاب · اضغط أي آية لتقرأها`) : ''}
   ${c.lesson ? sec('lesson', 'الدرس والتطبيق', `<div class="lesson">${cite(c.lesson)}</div>`, `خلاصة السيرة في فقرة واحدة · نحو ${ar(mins(c.lesson))} دقيقة`) : ''}
   ${extraF()}
   ${REFS.length ? sec('refs', 'المراجع', refList()) : ''}
@@ -646,7 +680,7 @@ function renderChar(id) {
   /* شريط الأقسام: ثابت، يبيّن القسم الحالي، ويفتح القسم المطوي */
   const tabsEl = document.getElementById('tabs');
   const secs = [...document.querySelectorAll('.sec[data-sec]')].filter(s => !['refs', 'related'].includes(s.dataset.sec) && !s.dataset.sec.startsWith('x-'));
-  const TT = {facts: 'التعريف', story: 'القصة', weave: 'القصة مع التأمل', events: 'الأحداث', lesson: 'الدرس'};
+  const TT = {facts: 'التعريف', story: 'القصة', weave: 'القصة مع التأمل', events: 'الأحداث', journey: 'الرحلة', lesson: 'الدرس'};
   tabsEl.innerHTML = secs.map(s => `<button class="tab" data-t="${s.dataset.sec}" aria-current="false">${TT[s.dataset.sec] || s.querySelector('.st').textContent}</button>`).join('');
   const openSec = s => { if (s.getAttribute('data-open') === '0') { s.setAttribute('data-open', '1'); s.querySelector('.sech').setAttribute('aria-expanded', 'true'); const st = store.get('secs', {}); st[s.dataset.sec] = true; store.set('secs', st); } };
   const topPad = () => (document.querySelector('.top').offsetHeight || 64) + tabsEl.offsetHeight + 8;
