@@ -209,7 +209,9 @@ const ES = {'498e72':[168,'rings'],'8788a8':[156,'rings'],'cac1a9':[38,'dunes'],
 const hue = id => (ES[id] ? ES[id][0] : 205);
 const motif = id => (ES[id] ? ES[id][1] : 'dots');
 const initial = n => { const s = String(n).replace(/^ال/, '').replace(/^[^\u0621-\u064A]+/, ''); return s ? s[0] : '؟'; };
-const av = c => `<span class="av" aria-hidden="true">${esc(initial(c.name))}</span>`;
+const av = c => { const p = PORT[c.id]; return p
+  ? `<span class="av avi"><img src="${IMG_BASE + p.f}" alt="" width="46" height="46" loading="lazy" decoding="async"></span>`
+  : `<span class="av" aria-hidden="true">${esc(initial(c.name))}</span>`; };
 
 async function getJSON(url) {
   const r = await fetch(url, { cache: 'no-cache' });
