@@ -594,3 +594,7 @@ header.top .tplhead::after{margin:14px 14px 0!important}
 /* زر الرجوع في الستارة: مخفي وبيبان أول ما يبقى فيه حاجة نرجع لها (بحث/سيرة) */
 .tplhead .bk.plain{pointer-events:none}
 .tplhead .bk.plain .bl{display:none}
+
+/* اسم أبونا في فوتر الحقوق: نبيتي العناوين، ودرجة فاتحة منه في الدارك */
+.appcredit .credit-n{color:var(--acc,#7c2233)}
+:root[data-theme=dark] .appcredit .credit-n{color:#d08a97}

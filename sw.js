@@ -147,7 +147,7 @@
 
 /* ===== كود التطبيق الأصلي كما هو ===== */
 // Service worker: القشرة بتتثبت، وcharacters.json (٤ ميجا) بيتنزّل في الخلفية بعد الفتح.
-const BUILD = 'bcx-1ab17c2912';
+const BUILD = 'bcx-a677b25166';
 const CACHE = 'bcx-' + BUILD;
 const PREV = ['bcx-57a5bfcf8e-rb1', 'bcx-e9811c8f9c', 'bcx-d36a25f192', 'bcx-23a27ab3b6', 'bcx-10792580a0', 'bcx-afd2d26560', 'bcx-c4f81d67be', 'bcx-3d9eb87eb2', 'bcx-a8481a38a7', 'bcx-93dce1ffa9', 'bcx-3929d5e78b', 'bcx-b766a8a033', 'bcx-0eddda24b2', 'bcx-9d02f7ae41']; /* نسختين لورا للصفحات المفتوحة */
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'appbar.css', 'appbar.js', 'manifest.webmanifest', 'data/portraits.json', 'data/charbooks.json', 'data/characters-lite.json', 'fonts/markazi.woff2', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', '/boot-guard.js', '/update-pill.js'];
