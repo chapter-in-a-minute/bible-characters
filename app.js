@@ -11,6 +11,7 @@ const DATA_URL = CFG.data || 'data/characters.json';
 const PORTRAITS_URL = CFG.portraits || 'data/portraits.json';
 const CBOOKS_URL = CFG.charbooks || 'data/charbooks.json';
 const BIBLE_BASE = CFG.bible || 'data/bible/';
+const KIN_URL = CFG.kin || DATA_URL.replace(/[^/]*$/, '') + 'kin.json';
 const IMG_BASE = CFG.img || '';
 const SK = 'bcx.' + (CFG.key ? CFG.key + '.' : '');
 const $app = document.getElementById('app');
@@ -18,7 +19,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(SK + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
   set(k, v) { try { localStorage.setItem(SK + k, JSON.stringify(v)); } catch (_) {} }
 };
-let PORT = {}, DATA = null, BY = {}, ERA = {}, DOCS = [], CBOOKS = {};
+let PORT = {}, DATA = null, BY = {}, ERA = {}, DOCS = [], CBOOKS = {}, KIN = {};
 let fav = new Set(store.get('fav', [])), read = new Set(store.get('read', []));
 let zoom = store.get('zoom', 1), theme = store.get('theme', 'auto');
 const LM = [.7, .8, .9, 1, 1.15, 1.3], LD = 3; let lhi = store.get('lh', LD); if (!(lhi >= 0 && lhi < LM.length)) lhi = LD;
@@ -210,8 +211,18 @@ const hue = id => (ES[id] ? ES[id][0] : 205);
 const motif = id => (ES[id] ? ES[id][1] : 'dots');
 const initial = n => { const s = String(n).replace(/^ال/, '').replace(/^[^\u0621-\u064A]+/, ''); return s ? s[0] : '؟'; };
 const av = c => { const p = PORT[c.id]; return p
-  ? `<span class="av avi"><img src="${IMG_BASE + p.f}" alt="" width="46" height="46" loading="lazy" decoding="async"></span>`
+  ? `<span class="av avi" data-i="${esc(initial(c.name))}"><img src="${IMG_BASE + p.f}" alt="" width="46" height="46" loading="lazy" decoding="async"></span>`
   : `<span class="av" aria-hidden="true">${esc(initial(c.name))}</span>`; };
+/* أي صورة شخصية ما بتحمّلش تتحوّل دايرة بالحرف الأول بدل أيقونة مكسورة */
+addEventListener('error', e => {
+  const img = e.target;
+  if (!img || img.tagName !== 'IMG' || !img.closest) return;
+  const w = img.closest('.av');
+  if (!w) return;
+  w.classList.remove('avi');
+  w.textContent = w.dataset.i || '؟';
+  w.removeAttribute('data-i');
+}, true);
 
 async function getJSON(url) {
   const r = await fetch(url, { cache: 'no-cache' });
@@ -252,7 +263,8 @@ async function getData(url) {
 async function load() {
   const side = Promise.all([
     getJSON(PORTRAITS_URL).then(x => { PORT = x; }, () => { PORT = {}; }),
-    getJSON(CBOOKS_URL).then(x => { CBOOKS = x; }, () => { CBOOKS = {}; })
+    getJSON(CBOOKS_URL).then(x => { CBOOKS = x; }, () => { CBOOKS = {}; }),
+    getJSON(KIN_URL).then(x => { KIN = x; }, () => { KIN = {}; })
   ]);
   if (CFG.lite) {
     try { DATA = await getData(CFG.lite); }
@@ -619,6 +631,22 @@ function renderChar(id) {
   const sec = (key, title, inner, info) => `<section class="sec" id="s-${esc(key)}" data-sec="${esc(key)}"${secOpen[key] === false ? ' data-open="0"' : ''}><h2><button class="sech" aria-expanded="${secOpen[key] === false ? 'false' : 'true'}"><span class="st">${title}</span>${info ? `<small class="si">${info}</small>` : ''}<i class="chev" aria-hidden="true"></i></button></h2><div class="secb">${inner}</div></section>`;
   const extraF = () => (c.sections || []).map(s => sec('x-' + s.title, esc(s.title), (s.paras || []).map(p => `<p>${cite(p)}</p>`).join('') + (s.items ? `<ul>${s.items.map(x => `<li>${cite(x)}</li>`).join('')}</ul>` : ''))).join('');
 
+  /* ---------- خريطة القرابة: علاقات مؤكدة فقط، وكل صلة بآية سندها ---------- */
+  const KGRP = [['p', 'الأب والأم', ['أب', 'أم']], ['k', 'الأبناء', ['ابن', 'بنت']], ['s', 'الإخوة', ['أخ', 'أخت']], ['z', 'الزوجية', ['زوج', 'زوجة']], ['o', 'قرابة أخرى', []]];
+  const kRels = (KIN[c.id] || []).map(x => ({t: x[0], o: x[1], v: x[2] || '', byName: x[3] === 'n'})).filter(x => BY[x.o]);
+  const kGroups = KGRP.map(([k, title, types]) => ({k, title, list: kRels.filter(x => types.indexOf(x.t) >= 0 || (k === 'o' && ['أب', 'أم', 'ابن', 'بنت', 'أخ', 'أخت', 'زوج', 'زوجة'].indexOf(x.t) < 0))})).filter(g => g.list.length);
+  const kMentions = rel.filter(r => !kRels.some(x => x.o === r.id));
+  const kChip = x => {
+    let vb = '';
+    if (x.v) { const pr = parseRef(x.v); if (pr) { VERSES.push({t: x.v, p: pr}); vb = `<button class="rv kv" data-v="${VERSES.length - 1}" aria-label="النص الكتابي: ${esc(x.v)}">${esc(x.v)}</button>`; } }
+    if (!vb) vb = `<span class="kv2">${x.byName ? 'من اسم الشخصية' : 'بلا آية في السيرة'}</span>`;
+    return `<div class="kchip"><span class="kr">${esc(x.t)}</span><a class="kn" href="#/c/${x.o}">${av(BY[x.o])}${esc(BY[x.o].name)}</a>${vb}</div>`;
+  };
+  const kinHtml = () => (kGroups.length
+    ? `<div class="kgrid">${kGroups.map(g => `<div class="kg"><h3 class="kgt">${g.title}</h3><div class="kc">${g.list.map(kChip).join('')}</div></div>`).join('')}</div>`
+    : '<p class="kempty">مفيش قرابة مذكورة في سيرته.</p>')
+    + (kMentions.length ? `<div class="km"><span class="kmt">مذكور معه <i>ورود في نفس السياق، مش قرابة</i></span><div class="rel">${kMentions.map(r => `<a href="#/c/${r.id}">${av(r)}${esc(r.name)}</a>`).join('')}</div></div>` : '');
+
   /* ---------- رحلة الشخصية: كل آية في السيرة، بترتيب أسفار الكتاب، على مراحل ---------- */
   const jStage = () => {
     const out = [];
@@ -651,19 +679,26 @@ function renderChar(id) {
   const jCount = jRows.reduce((n, r) => n + r.rr.length, 0);
   const jNum = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? ar(n) + ' ' + few : ar(n) + ' ' + many;
   const jHtml = () => jRows.map((r, i) => `<li class="js"><div class="jh"><span class="jn" aria-hidden="true">${ar(i + 1)}</span><h3>${esc(r.h)}</h3><small class="jc">${jNum(r.rr.length, 'آية واحدة', 'آيتان', 'آيات', 'آية')}</small></div><div class="jvs">${r.rr.map(x => { VERSES.push({t: x.t, p: x.p}); return `<button class="rv jv" data-v="${VERSES.length - 1}" aria-label="النص الكتابي: ${esc(x.t)}">${esc(x.t)}</button>`; }).join('')}</div></li>`).join('');
+  const kSum = kRels.length
+    ? `${jNum(kRels.length, 'صلة واحدة', 'صلتان', 'صلات', 'صلة')} مؤكدة بآية سند${kGroups.length ? ' · ' + kGroups.map(g => g.title).join('، ') : ''}`
+    : 'مفيش قرابة مؤكدة في السيرة';
+  const kCard = `<button class="kcard" id="kcard" type="button"><span class="kico" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="4.6" r="2.3"/><circle cx="4.9" cy="19" r="2.3"/><circle cx="19.1" cy="19" r="2.3"/><path d="M12 6.9v3.9M12 10.8 6.5 17.1M12 10.8 17.5 17.1"/></svg></span><span class="ktx"><b>خريطة القرابة</b><small>${esc(kSum)}</small></span><i class="chev" aria-hidden="true"></i></button>`;
   $app.innerHTML = header(false) + `<div class="prog" id="prog" aria-hidden="true"></div><main class="wrap tn view" style="--h:${hue(c.era)}"><div class="col">
   <a class="back" href="#/${store.get('homeMode', 'time')}">→ كل الشخصيات</a>
   ${PORT[c.id] ? `<figure class="pt"><img src="${IMG_BASE + PORT[c.id].f}" alt="${esc(c.name)}" width="880" height="440" loading="eager" decoding="async"></figure>` : ''}
   <div class="ch-hero">${PORT[c.id] ? '' : `<span class="big" aria-hidden="true">${esc(initial(c.name))}</span>`}<div class="era-tag">${c.testament === 'nt' ? 'العهد الجديد' : 'العهد القديم'}${e.title ? ' · ' + esc(e.title) : ''}</div><h1>${esc(c.name)}</h1><span class="scr">${esc(c.books)}</span>${(CBOOKS[c.id] || []).length ? `<span class="cbl">${CBOOKS[c.id].map(([bid, lbl]) => `<a class="cbchip" href="${CHAP}#/b/${bid}">${esc(lbl)}</a>`).join('')}</span>` : ''}${PORT[c.id] && PORT[c.id].a && PORT[c.id].w ? `<a class="cr"${PORT[c.id].u ? ` href="${PORT[c.id].u}" target="_blank" rel="noopener"` : ''}>${esc(PORT[c.id].a)}، ${esc(PORT[c.id].w)}</a>` : ''}</div>
   <div class="acts"><button class="act" id="fv" aria-pressed="${fav.has(c.id)}">${fav.has(c.id) ? '★ في المفضلة' : '☆ مفضلة'}</button>
   <button class="act" id="rd" aria-pressed="${read.has(c.id)}">${read.has(c.id) ? '✓ قرأتها' : 'علّم كمقروءة'}</button>
+  <button class="act" id="cmpb">⇄ قارن</button>
   ${navigator.share ? '<button class="act" id="sh">مشاركة</button>' : ''}</div>
   <nav class="tabs" id="tabs" aria-label="أقسام الصفحة"></nav>
+  ${kCard}
   ${facts ? sec('facts', 'بطاقة التعريف', `<div class="facts">${facts}</div>`, esc((c.facts || []).map(f => f[0]).join(' · '))) : ''}
   ${paras.length ? sec('story', 'القصة', `<div class="story">${storyHtml()}</div>`, parts ? `${ar(nMv)} مقاطع · نحو ${ar(tStory)} دقيقة قراءة · السيرة مروية بالترتيب بلا تفسير` : `${ar(nMv)} مقاطع · نحو ${ar(tStory)} دقيقة قراءة`) : ''}
   ${parts ? sec('weave', 'القصة مع التأمل', `<div class="story weave">${weaveHtml()}</div>`, `${ar(nRef)} تأملات بجانب المقاطع التي تشرحها · القصة نفسها بالترتيب`) : ''}
   ${(c.events || []).length ? sec('events', 'أهم الأحداث', `<ol class="tl">${c.events.map((x, k) => `<li data-n="${ar(k + 1)}">${cite(x)}</li>`).join('')}</ol>`, `${ar(c.events.length)} أحداث: من «${esc(stripRefs(c.events[0]))}» إلى «${esc(stripRefs(c.events[c.events.length - 1]))}»`) : ''}
   ${jRows.length ? sec('journey', 'رحلة الشخصية', `<ol class="jr">${jHtml()}</ol>`, `${jNum(jRows.length, 'مرحلة واحدة', 'مرحلتان', 'مراحل', 'مرحلة')} · ${jNum(jCount, 'آية واحدة', 'آيتان', 'آيات', 'آية')} بترتيب أسفار الكتاب · اضغط أي آية لتقرأها`) : ''}
+  ${sec('kin', 'خريطة القرابة', kinHtml(), kRels.length ? `${jNum(kRels.length, 'صلة واحدة', 'صلتان', 'صلات', 'صلة')} مؤكدة بآية سند · اضغط الاسم تروح لسيرته` : 'مفيش قرابة مؤكدة في السيرة · اللي مذكور معه تحت')}
   ${c.lesson ? sec('lesson', 'الدرس والتطبيق', `<div class="lesson">${cite(c.lesson)}</div>`, `خلاصة السيرة في فقرة واحدة · نحو ${ar(mins(c.lesson))} دقيقة`) : ''}
   ${extraF()}
   ${REFS.length ? sec('refs', 'المراجع', refList()) : ''}
@@ -673,6 +708,7 @@ function renderChar(id) {
   wireCommon();
   document.getElementById('fv').onclick = () => { fav.has(id) ? fav.delete(id) : fav.add(id); store.set('fav', [...fav]); renderChar(id); };
   document.getElementById('rd').onclick = () => { read.has(id) ? read.delete(id) : read.add(id); store.set('read', [...read]); renderChar(id); };
+  const cmpb = document.getElementById('cmpb'); if (cmpb) cmpb.onclick = () => cmpPick(c.id, id2 => { location.hash = '#/cmp/' + c.id + '/' + id2; });
   const sh = document.getElementById('sh'); if (sh) sh.onclick = () => navigator.share({title: c.name, text: c.name + ' | ' + TITLE, url: location.href.split('#')[0] + '#/c/' + id}).catch(() => {});
   window.scrollTo(0, 0);
   /* لون العصر وخلفيته على الصفحة كلها */
@@ -680,12 +716,14 @@ function renderChar(id) {
   /* شريط الأقسام: ثابت، يبيّن القسم الحالي، ويفتح القسم المطوي */
   const tabsEl = document.getElementById('tabs');
   const secs = [...document.querySelectorAll('.sec[data-sec]')].filter(s => !['refs', 'related'].includes(s.dataset.sec) && !s.dataset.sec.startsWith('x-'));
-  const TT = {facts: 'التعريف', story: 'القصة', weave: 'القصة مع التأمل', events: 'الأحداث', journey: 'الرحلة', lesson: 'الدرس'};
+  const TT = {facts: 'التعريف', story: 'القصة', weave: 'القصة مع التأمل', events: 'الأحداث', journey: 'الرحلة', kin: 'القرابة', lesson: 'الدرس'};
   tabsEl.innerHTML = secs.map(s => `<button class="tab" data-t="${s.dataset.sec}" aria-current="false">${TT[s.dataset.sec] || s.querySelector('.st').textContent}</button>`).join('');
   const openSec = s => { if (s.getAttribute('data-open') === '0') { s.setAttribute('data-open', '1'); s.querySelector('.sech').setAttribute('aria-expanded', 'true'); const st = store.get('secs', {}); st[s.dataset.sec] = true; store.set('secs', st); } };
   const topPad = () => (document.querySelector('.top').offsetHeight || 64) + tabsEl.offsetHeight + 8;
   const goto = (el, smooth) => { const y = el.getBoundingClientRect().top + scrollY - topPad(); scrollTo({top: y, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); };
   tabsEl.querySelectorAll('.tab').forEach(b => b.onclick = () => { const s = document.getElementById('s-' + b.dataset.t); openSec(s); goto(s); });
+  const kCardEl = document.getElementById('kcard');
+  if (kCardEl) kCardEl.onclick = () => { const s = document.getElementById('s-kin'); if (!s) return; openSec(s); goto(s); const tb = tabsEl.querySelector('.tab[data-t="kin"]'); if (tb) tb.setAttribute('aria-current', 'true'); };
   document.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => {
     const t = document.getElementById(b.dataset.jump); if (!t) return; openSec(t.closest('.sec')); goto(t);
     t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit');
@@ -696,6 +734,90 @@ function renderChar(id) {
     tabsEl.querySelectorAll('.tab').forEach(b => { const on = cur && b.dataset.t === cur.dataset.sec; b.setAttribute('aria-current', on ? 'true' : 'false'); if (on) { const r = b.getBoundingClientRect(), p = tabsEl.getBoundingClientRect(); if (r.left < p.left || r.right > p.right) tabsEl.scrollTo({left: tabsEl.scrollLeft + (r.left + r.right) / 2 - (p.left + p.right) / 2, behavior: 'auto'}); } }); };
   window.onscroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } };
   spy();
+}
+/* ---------- قارن: شخصيتان جنب بعض في جدول واحد ---------- */
+const cmpKeyOf = r => r.p.map(x => x.b + '.' + x.segs.map(g => g.join('-')).join('_')).join('|');
+const cmpOrder = (a, b) => { const x = [a.p[0].b, a.p[0].segs[0][0], a.p[0].segs[0][1]], y = [b.p[0].b, b.p[0].segs[0][0], b.p[0].segs[0][1]]; for (let k = 0; k < 3; k++) if (x[k] !== y[k]) return x[k] - y[k]; return 0; };
+const cmpRefs = c => {
+  const seen = new Set(), out = [];
+  (c.facts || []).forEach(f => splitRefs(f[1]).forEach(pp => {
+    if (!pp.r) return; const pr = parseRef(pp.r); if (!pr) return;
+    const k = cmpKeyOf({ p: pr }); if (seen.has(k)) return; seen.add(k); out.push({ t: pp.r, p: pr });
+  }));
+  out.sort(cmpOrder); return out;
+};
+const cmpFact = (c, re) => { const f = (c.facts || []).find(x => re.test(x[0])); return f ? f[1] : ''; };
+const cmpEra = c => [(ERA[c.era] || {}).title || '', c.testament === 'nt' ? 'العهد الجديد' : 'العهد القديم'].filter(Boolean).join(' · ');
+function cmpPick(excludeId, cb) {
+  const old = document.getElementById('cmpick'); if (old) old.remove();
+  const d = document.createElement('div');
+  d.id = 'cmpick'; d.className = 'cmpick'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'اختر شخصية');
+  d.innerHTML = `<div class="cmpickIn"><div class="cmpickH"><b>اختر شخصية</b><button class="x" id="cpkX" aria-label="إغلاق">×</button></div><input id="cpkQ" type="search" placeholder="اكتب اسم الشخصية" autocomplete="off" aria-label="بحث عن شخصية"><div class="cmpickL" id="cpkL"></div></div>`;
+  document.body.appendChild(d);
+  const all = DATA.characters.filter(c => c.id !== excludeId);
+  const draw = q => {
+    const s = q ? all.filter(c => (c.name + ' ' + (c.aliases || []).join(' ')).indexOf(q) >= 0).slice(0, 80) : all.slice(0, 80);
+    const L = document.getElementById('cpkL'); if (!L) return;
+    L.innerHTML = s.map(c => `<button class="cpk" data-id="${c.id}"><span class="av" aria-hidden="true">${esc(initial(c.name))}</span><span>${esc(c.name)}</span><small>${esc(cmpEra(c))}</small></button>`).join('') || '<p class="kempty">مفيش نتائج.</p>';
+    L.querySelectorAll('.cpk').forEach(x => x.onclick = () => { d.remove(); cb(x.dataset.id); });
+  };
+  draw('');
+  const q = document.getElementById('cpkQ');
+  q.oninput = e => draw(e.target.value.trim());
+  document.getElementById('cpkX').onclick = () => d.remove();
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  setTimeout(() => { const x = document.getElementById('cpkQ'); if (x) x.focus(); }, 60);
+}
+function renderCmp(id1, id2) {
+  const a = BY[id1], b = BY[id2];
+  if (!a || !b) { location.hash = a ? '#/c/' + id1 : '#/'; return; }
+  const need = [a, b].filter(c => !FULL && !c._f);
+  if (need.length) {
+    $app.innerHTML = header(false) + '<div class="view"><div class="empty">جارٍ تحميل السيرة…</div></div>';
+    Promise.all(need.map(c => loadChar(c.id).catch(() => null))).then(() => { if (location.hash.indexOf('#/cmp/') === 0) renderCmp(id1, id2); });
+    return;
+  }
+  const ra = cmpRefs(a), rb = cmpRefs(b);
+  const rows = [
+    { t: 'العصر', v: [cmpEra(a), cmpEra(b)] },
+    { t: 'الأسفار', v: [a.books || '', b.books || ''] },
+    { t: 'معنى الاسم', v: [cmpFact(a, /اسم/), cmpFact(b, /اسم/)], long: 1 },
+    { t: 'أهم الأحداث', v: [(a.events || []).map(stripRefs).join(' · '), (b.events || []).map(stripRefs).join(' · ')], long: 1 },
+    { t: 'الدرس', v: [stripRefs(a.lesson || ''), stripRefs(b.lesson || '')], long: 1 },
+    { t: 'آياته في السيرة', verses: [ra, rb] }
+  ];
+  const cell = (c, i, r) => {
+    const head = `<span class="cw">${esc(c.name)}</span>`;
+    if (r.verses) {
+      const list = r.verses[i], shown = list.slice(0, 6);
+      const chips = shown.map(x => `<span class="vv">${esc(x.t)}</span>`).join('');
+      const more = list.length > shown.length ? `<span class="vn">+${ar(list.length - shown.length)}</span>` : '';
+      return `<div class="cmpCell">${head}${list.length ? `<div class="cmpV">${chips}${more}</div><a class="cmpGo" href="#/c/${c.id}">الرحلة كاملة ←</a>` : '<span class="cmpEmpty">مفيش آيات مفصّلة في سيرته.</span>'}</div>`;
+    }
+    const txt = (r.v[i] || '').trim();
+    if (!txt) return `<div class="cmpCell">${head}<span class="cmpEmpty">مش مذكور في سيرته.</span></div>`;
+    const long = r.long && txt.length > 190;
+    return `<div class="cmpCell">${head}<p class="${long ? 'cl' : ''}">${esc(txt)}</p>${long ? '<button class="cmpMore" type="button">المزيد</button>' : ''}</div>`;
+  };
+  const body = rows.map((r, ri) => `<section class="cmpRow" data-r="${ri}"><h3>${r.t}</h3><div class="cmpPair">${cell(a, 0, r)}${cell(b, 1, r)}</div></section>`).join('');
+  CURID = a.id;
+  $app.innerHTML = header(false) + `<main class="wrap tn view" style="--h:${hue(a.era)}"><div class="col">
+  <a class="back" href="#/c/${a.id}">→ سيرة ${esc(a.name)}</a>
+  <div class="cmpTop">
+    <a class="cmpWho" href="#/c/${a.id}">${av(a)}<b>${esc(a.name)}</b><small>${esc(cmpEra(a))}</small></a>
+    <button class="cmpSwap" id="cmpSwap" type="button" aria-label="اقلب المقارنة">⇄</button>
+    <a class="cmpWho" href="#/c/${b.id}">${av(b)}<b>${esc(b.name)}</b><small>${esc(cmpEra(b))}</small></a>
+  </div>
+  ${body}
+  <div class="acts"><button class="act" id="cmpB">⇄ غيّر الشخصية التانية</button></div>
+  </div></main>`;
+  wireCommon();
+  document.getElementById('cmpSwap').onclick = () => { location.hash = '#/cmp/' + b.id + '/' + a.id; };
+  document.getElementById('cmpB').onclick = () => cmpPick(a.id, id2 => { location.hash = '#/cmp/' + a.id + '/' + id2; });
+  document.querySelectorAll('.cmpMore').forEach(btn => btn.onclick = () => { const row = btn.closest('.cmpRow'); row.classList.toggle('open'); btn.textContent = row.classList.contains('open') ? 'أقل' : 'المزيد'; });
+  window.scrollTo(0, 0);
+  document.documentElement.style.setProperty('--top', (document.querySelector('.top').offsetHeight - 1) + 'px');
+  document.body.className = 'mo mo-' + motif(a.era); document.body.style.setProperty('--h', hue(a.era));
 }
 function wireCommon() {
   syncBack();
@@ -752,6 +874,7 @@ function route() {
   if (HSTK[HSTK.length - 1] !== h) HSTK.push(h);
   let m;
   if ((m = h.match(/^#\/c\/(\w+)/))) renderChar(m[1]);
+  else if ((m = h.match(/^#\/cmp\/(\w+)\/(\w+)/))) renderCmp(m[1], m[2]);
   else if ((m = h.match(/^#\/(time|alpha)(?:\/(.+))?$/))) { mode = m[1]; sub = m[2] ? decodeURIComponent(m[2]) : ''; if (!m[2]) query = ''; renderHome(false); window.scrollTo(0, 0); }
   else if ((m = h.match(/^#\/s\/(.*)/))) { query = m[1]; sub = ''; renderHome(false); window.scrollTo(0, 0); }
   else { renderPick(); window.scrollTo(0, 0); }
