@@ -348,11 +348,21 @@ function snippet(c, toks) {
 }
 
 /* ---------- views ---------- */
+/* الرجوع خطوة واحدة لورا جوه التطبيق: من السيرة أو النتايج يرجع للستة اللي جه منها،
+   ومن جوه حرف/عصر يرجع للترتيب، ومن الترتيب نفسه يرجع لبره (اعرف أو الرئيسية). */
+function upHref() {
+  const h = decodeURIComponent(location.hash || '');
+  const list = '#' + ((typeof mode === 'string' && mode) ? mode : (store.get('homeMode', 'time') || 'time'));
+  if (/^#\/c\//.test(h)) return list;
+  if (/^#\/s\//.test(h)) return list;
+  if (/^#\/(time|alpha)\/.+/.test(h)) return '#' + h.split('/')[1];
+  return HOME;
+}
 function header(withSearch) {
   return `<header class="top"><div class="wrap">
     <div class="tplhead">
     <button class="moon" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '\u2600' : '\u263e'}</button>
-    ${AT_ROOT ? `<span class="bk" aria-hidden="true" style="pointer-events:none"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""></span>` : `<a class="bk" href="${HOME}" data-back aria-label="رجوع"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""><span class="bl">رجوع</span></a>`}
+    ${AT_ROOT ? `<span class="bk" aria-hidden="true" style="pointer-events:none"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""></span>` : `<a class="bk" href="${upHref()}" data-back aria-label="رجوع"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""><span class="bl">رجوع</span></a>`}
     <h1>${esc(TITLE)}</h1>
     <p class="sub">${(window.BC && window.BC.key === 'men') ? 'رجال الكتاب المقدس' : (window.BC && window.BC.key === 'women') ? 'نساء الكتاب المقدس' : 'دليل شخصيات الكتاب المقدس'}</p>
   </div>
@@ -736,7 +746,7 @@ applyPrefs();
 $app.innerHTML = `<header class="top"><div class="wrap">
     <div class="tplhead">
     <button class="moon" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '\u2600' : '\u263e'}</button>
-    ${AT_ROOT ? `<span class="bk" aria-hidden="true" style="pointer-events:none"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""></span>` : `<a class="bk" href="${HOME}" data-back aria-label="رجوع"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""><span class="bl">رجوع</span></a>`}
+    ${AT_ROOT ? `<span class="bk" aria-hidden="true" style="pointer-events:none"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""></span>` : `<a class="bk" href="${upHref()}" data-back aria-label="رجوع"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""><span class="bl">رجوع</span></a>`}
     <h1>${esc(TITLE)}</h1>
     <p class="sub">${(window.BC && window.BC.key === 'men') ? 'رجال الكتاب المقدس' : (window.BC && window.BC.key === 'women') ? 'نساء الكتاب المقدس' : 'دليل شخصيات الكتاب المقدس'}</p>
   </div>
