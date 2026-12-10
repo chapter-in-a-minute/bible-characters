@@ -1,8 +1,8 @@
 (() => {
 'use strict';
-const HOME = /^\/aerf2\//.test(location.pathname) ? '/aerf2/' : ('/' + (location.pathname.split('/')[1] || '') + '/');
-const CHAP = HOME === '/aerf2/' ? '/aerf2/bible/' : '/chapter/';
-const HUB = HOME === '/aerf2/' ? 'رجوع' : 'personal';
+const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
+const CHAP = '/chapter/';
+const HUB = 'بيت أبويا';
 const AT_ROOT = HOME === location.pathname;
 
 const CFG = window.BC || {};
@@ -363,7 +363,7 @@ function snippet(c, toks) {
 
 /* ---------- views ---------- */
 /* الرجوع خطوة واحدة لورا جوه التطبيق: من السيرة أو النتايج يرجع للستة اللي جه منها،
-   ومن جوه حرف/عصر يرجع للترتيب، ومن الترتيب نفسه يرجع لبره (اعرف أو الرئيسية). */
+   ومن جوه حرف/عصر يرجع للترتيب، ومن الترتيب نفسه يرجع لبره (بيت أبويا أو الرئيسية). */
 function upHref() {
   const h = decodeURIComponent(location.hash || '');
   const list = '#/' + ((typeof mode === 'string' && mode) ? mode : (store.get('homeMode', 'time') || 'time'));
