@@ -386,7 +386,7 @@ function header(withSearch) {
   return `<header class="top"${(typeof CURID !== "undefined" && CURID && BY[CURID]) ? ` data-chip="${esc(BY[CURID].name)}"` : (query ? ' data-chip="نتايج البحث"' : '')}><div class="wrap">
     <div class="tplhead">
     <button class="moon" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '\u2600' : '\u263e'}</button>
-    ${(() => { const t = upHref(), has = t.charAt(0) === '#'; return `<a class="bk${has ? '' : ' plain'}" href="${t}" data-back aria-label="رجوع"${has ? '' : ' aria-hidden="true" tabindex="-1"'}><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""><span class="bl">رجوع</span></a>`; })()}
+    ${(() => { const t = upHref(); return `<span class="appicon" aria-hidden="true"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""></span><a class="bk" href="${t}" data-back aria-label="رجوع"><span class="bl">رجوع</span></a>`; })()}
     <h1>${esc(TITLE)}</h1>
     <p class="sub">${(window.BC && window.BC.key === 'men') ? 'رجال الكتاب المقدس' : (window.BC && window.BC.key === 'women') ? 'نساء الكتاب المقدس' : 'دليل شخصيات الكتاب المقدس'}</p>
   </div>
@@ -957,7 +957,7 @@ applyPrefs();
 $app.innerHTML = `<header class="top"${(typeof CURID !== "undefined" && CURID && BY[CURID]) ? ` data-chip="${esc(BY[CURID].name)}"` : (query ? ' data-chip="نتايج البحث"' : '')}><div class="wrap">
     <div class="tplhead">
     <button class="moon" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '\u2600' : '\u263e'}</button>
-    ${(() => { const t = upHref(), has = t.charAt(0) === '#'; return `<a class="bk${has ? '' : ' plain'}" href="${t}" data-back aria-label="رجوع"${has ? '' : ' aria-hidden="true" tabindex="-1"'}><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""><span class="bl">رجوع</span></a>`; })()}
+    ${(() => { const t = upHref(); return `<span class="appicon" aria-hidden="true"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""></span><a class="bk" href="${t}" data-back aria-label="رجوع"><span class="bl">رجوع</span></a>`; })()}
     <h1>${esc(TITLE)}</h1>
     <p class="sub">${(window.BC && window.BC.key === 'men') ? 'رجال الكتاب المقدس' : (window.BC && window.BC.key === 'women') ? 'نساء الكتاب المقدس' : 'دليل شخصيات الكتاب المقدس'}</p>
   </div>

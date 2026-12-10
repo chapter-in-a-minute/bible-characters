@@ -701,3 +701,15 @@ html[data-theme="dark"] header.top .row.tools .tgroup .tbtn{background:#241d17!i
 html[data-theme="dark"] header.top .row.tools .tgroup .tbtn svg{stroke:currentColor!important;color:inherit!important}
 header.top .moon,header.top .tbtn.thm{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;
   top:26px!important;inset-inline-start:auto!important;inset-inline-end:8px!important;left:auto!important;right:8px!important}
+
+/* ===== ١٠ ديسمبر: حبة «رجوع» واحدة يمين + الوضع الليلي شمال، نفس الصف (زي القطمارس) ===== */
+.tplhead .bk{position:absolute!important;right:14px!important;left:auto!important;top:24px!important;width:78px!important;min-width:78px!important;max-width:78px!important;height:44px!important;min-height:44px!important;max-height:44px!important;box-sizing:border-box;border-radius:999px!important;border:1px solid #a97b22!important;background:#fffdf8!important;color:#7c2233!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;font:800 14px/1 "Almarai",system-ui,-apple-system,"Segoe UI",sans-serif!important;padding:0!important;z-index:60;line-height:1!important}
+.tplhead .appicon{display:block!important;text-align:center}
+.tplhead .appicon img{display:block!important;margin:0 auto!important;width:84px!important;height:84px!important;border-radius:24px!important;object-fit:cover}
+.tplhead .bk .bl{display:inline-flex!important;align-items:center!important;gap:4px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;font:inherit!important;color:inherit!important}
+.tplhead .bk .bl::before{content:"\2039";font-size:17px!important;line-height:1!important;color:#a97b22!important}
+.tplhead .bk.plain{opacity:1}
+html[data-theme=dark] .tplhead .bk{background:#241d17!important;border-color:rgba(217,179,106,.75)!important;color:#d08a97!important}
+html[data-theme=dark] .tplhead .bk .bl::before{color:#d9b36a!important}
+.tplhead .moon{inset-inline-start:auto!important;left:14px!important;right:auto!important;top:16px!important;position:absolute!important}
+header.top .tplhead .moon{inset-inline-start:auto!important;inset-inline-end:auto!important;right:auto!important;left:14px!important;top:24px!important}
