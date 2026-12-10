@@ -370,7 +370,7 @@ function upHref() {
   if (/^#\/c\//.test(h)) return list;
   if (/^#\/s\//.test(h)) return list;
   if (/^#\/(time|alpha)\/.+/.test(h)) return '#/' + h.split('/')[1];
-  return HOME;
+  return '/';   /* الجذر: الرجوع لبيت أبويا */
 }
 /* يحدّث زر الرجوع في الشريط العلوي بعد أي تغيير في المسار (بحث/سيرة) من غير إعادة رسم الهيدر */
 function syncBack() {
