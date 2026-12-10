@@ -77,7 +77,7 @@ setTimeout(function(){
 html[data-theme=dark] #backPill{background:#241d17;border-color:rgba(217,179,106,.75);color:#d08a97}
 html[data-theme=dark] #backPill::before{color:#d9b36a}
 </style>
-<a id="backPill" class="bkhub" href="/bible-characters/" aria-label="رجوع">رجوع</a>
+<a id="backPill" class="bkhub" href="/" aria-label="رجوع">رجوع</a>
 <script>/* حبة الرجوع: تحت دايرة الوضع على اليمين، وبترجع لنفس هدف رجوع التطبيق */
 (function(){var p=document.getElementById('backPill');if(!p)return;
 function place(){var t=document.querySelector('.moon,.tbtn.thm,[data-theme-toggle]');
@@ -90,5 +90,6 @@ function all(){place();hideLbl();href()}
 all();setTimeout(all,250);setTimeout(all,900);setTimeout(all,1800);setTimeout(all,3000);setTimeout(all,4500);
 try{new MutationObserver(function(){place();hideLbl();href()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 addEventListener('resize',place,{passive:true});})();</script>
+<script src="/back.js" defer></script>
 </body>
 </html>
