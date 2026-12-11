@@ -147,7 +147,7 @@
 
 /* ===== كود التطبيق الأصلي كما هو ===== */
 // Service worker: يخزّن التطبيق كله عند أول فتح ليعمل بدون إنترنت.
-const BUILD = 'tpl28e9';
+const BUILD = 'tpl28e10';
 const CACHE = 'bcw-' + BUILD;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', '../style.css?v=tpl28e9', '../app.js?v=tpl28e9', '../data/women-lite.json', '../data/portraits.json', '../data/charbooks.json', '../fonts/markazi.woff2', '/boot-guard.js', '/update-pill.js'];
 const SWR = /\/(app\.js|style\.css|data\/(women-lite|portraits|charbooks)\.json)$/;
