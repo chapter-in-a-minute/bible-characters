@@ -713,3 +713,9 @@ html[data-theme=dark] .tplhead .bk{background:#241d17!important;border-color:rgb
 html[data-theme=dark] .tplhead .bk .bl::before{color:#d9b36a!important}
 .tplhead .moon{inset-inline-start:auto!important;left:14px!important;right:auto!important;top:16px!important;position:absolute!important}
 header.top .tplhead .moon{inset-inline-start:auto!important;inset-inline-end:auto!important;right:auto!important;left:14px!important;top:24px!important}
+
+/* أيقونة الوضع: SVG 21px — شمس في النهاري وقمر في الليلي (بدل الحرف النصي) */
+header.top .tplhead .moon svg.thmico{width:21px!important;height:21px!important;display:block!important;pointer-events:none}
+header.top .tplhead .moon svg.thmico .i-moon{display:none}
+:root[data-theme=dark] header.top .tplhead .moon svg.thmico .i-sun{display:none}
+:root[data-theme=dark] header.top .tplhead .moon svg.thmico .i-moon{display:block}

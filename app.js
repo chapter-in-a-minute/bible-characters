@@ -382,10 +382,11 @@ function syncBack() {
   if (has) { a.removeAttribute('aria-hidden'); a.removeAttribute('tabindex'); }
   else { a.setAttribute('aria-hidden', 'true'); a.setAttribute('tabindex', '-1'); }
 }
+const ICON_THEME = '<svg class="thmico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="i-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></g><g class="i-moon"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7Z"/></g></svg>';
 function header(withSearch) {
   return `<header class="top"${(typeof CURID !== "undefined" && CURID && BY[CURID]) ? ` data-chip="${esc(BY[CURID].name)}"` : (query ? ' data-chip="نتايج البحث"' : '')}><div class="wrap">
     <div class="tplhead">
-    <button class="moon" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '\u2600' : '\u263e'}</button>
+    <button class="moon" data-theme-toggle aria-label="${document.documentElement.dataset.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}">${ICON_THEME}</button>
     ${(() => { const t = upHref(); return `<span class="appicon" aria-hidden="true"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""></span><a class="bk" href="${t}" data-back aria-label="رجوع"><span class="bl">رجوع</span></a>`; })()}
     <h1>${esc(TITLE)}</h1>
     <p class="sub">${(window.BC && window.BC.key === 'men') ? 'رجال الكتاب المقدس' : (window.BC && window.BC.key === 'women') ? 'نساء الكتاب المقدس' : 'دليل شخصيات الكتاب المقدس'}</p>
@@ -832,7 +833,7 @@ function wireCommon() {
   });
   document.querySelectorAll('[data-back]').forEach(b => b.onclick = e => { e.preventDefault(); goBack(); });
   const t = document.querySelector('[data-theme-toggle]');
-  if (t) t.onclick = () => { theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('theme', theme); applyPrefs(); t.textContent = theme === 'dark' ? '☀' : '☾'; };
+  if (t) t.onclick = () => { theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('theme', theme); applyPrefs(); t.setAttribute('aria-label', theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'); };
   document.querySelectorAll('.sec .sech').forEach(b => b.onclick = () => {
     const s = b.closest('.sec'), open = s.getAttribute('data-open') !== '0';
     s.setAttribute('data-open', open ? '0' : '1');
@@ -956,7 +957,7 @@ applyPrefs();
 /* هيكل فوري: الرأس والعنوان يظهران قبل وصول البيانات */
 $app.innerHTML = `<header class="top"${(typeof CURID !== "undefined" && CURID && BY[CURID]) ? ` data-chip="${esc(BY[CURID].name)}"` : (query ? ' data-chip="نتايج البحث"' : '')}><div class="wrap">
     <div class="tplhead">
-    <button class="moon" data-theme-toggle aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme === 'dark' ? '\u2600' : '\u263e'}</button>
+    <button class="moon" data-theme-toggle aria-label="${document.documentElement.dataset.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}">${ICON_THEME}</button>
     ${(() => { const t = upHref(); return `<span class="appicon" aria-hidden="true"><img src="${(window.BC && window.BC.key ? '../' : '') + 'icons/apple-touch-icon.png'}" width="84" height="84" alt=""></span><a class="bk" href="${t}" data-back aria-label="رجوع"><span class="bl">رجوع</span></a>`; })()}
     <h1>${esc(TITLE)}</h1>
     <p class="sub">${(window.BC && window.BC.key === 'men') ? 'رجال الكتاب المقدس' : (window.BC && window.BC.key === 'women') ? 'نساء الكتاب المقدس' : 'دليل شخصيات الكتاب المقدس'}</p>
