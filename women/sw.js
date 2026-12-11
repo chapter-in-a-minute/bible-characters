@@ -88,11 +88,8 @@
   var ready = new Promise(function (r) { readyResolve = r; });
   setTimeout(function () { try { readyResolve(); } catch (e) { } }, 20000);
 
-  /* (٢) skipWaiting محكوم بقاعدتين:
-     - مايتنفذش قبل ما التثبيت (تخزين القشرة) يخلص.
-     - لو فيه نسخة قديمة شغالة (تحديث)، مايتنفّذش لوحده: بيستنى رسالة 'skip'
-       من الصفحة (زرار «حدّث الآن»). أول تثبيت أصلًا بيتفعّل عادي.
-     وبكده النسخة الجديدة تفضل «مستنية» والكاش القديم مايتمسحش، والزرار يضوي. */
+  /* (٢) skipWaiting بعد ما التثبيت يخلص على طول — التحديث مابيستناش دوسة.
+     مفيش reload للصفحة المفتوحة: أول تنقّل جديد بياخد الملفات الجديدة. */
   var skipRequested = false;
   var hadController = false;
   try { hadController = !!(self.registration && self.registration.active); } catch (e) { }
@@ -105,7 +102,6 @@
   if (_skip) {
     self.skipWaiting = function () {
       ready.then(function () {
-        if (!skipRequested && hadController) return; /* استنى دورك */
         try { _skip(); } catch (e) { }
       });
       return Promise.resolve();
@@ -147,7 +143,7 @@
 
 /* ===== كود التطبيق الأصلي كما هو ===== */
 // Service worker: يخزّن التطبيق كله عند أول فتح ليعمل بدون إنترنت.
-const BUILD = 'tpl28e11';
+const BUILD = 'w-20261211-1315';
 const CACHE = 'bcw-' + BUILD;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', '../style.css?v=tpl28e9', '../app.js?v=tpl28e9', '../data/women-lite.json', '../data/portraits.json', '../data/charbooks.json', '../fonts/markazi.woff2', '/boot-guard.js', '/update-pill.js'];
 const SWR = /\/(app\.js|style\.css|data\/(women-lite|portraits|charbooks)\.json)$/;
@@ -208,13 +204,13 @@ self.addEventListener('fetch', e => {
       return (res && res.ok) ? res : offline();
     }
     if (SWR.test(u.pathname)) {
-      const hit = await c.match(r, { ignoreSearch: true });
+      const hit = await c.match(r);
       const net = fetch(r, { cache: 'no-cache' }).then(res => { if (res && res.ok) c.put(r, res.clone()).catch(() => { }); return res; }).catch(() => null);
       if (hit) { net; return hit; }
       const res = await net;
       return res || offline();
     }
-    const hit = await c.match(r, { ignoreSearch: true });
+    const hit = await c.match(r);
     if (hit) return hit;
     try { const res = await fetch(r); if (res && res.ok && res.type === 'basic') c.put(r, res.clone()); return res; }
     catch (_) { return offline(); }

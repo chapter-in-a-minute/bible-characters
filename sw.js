@@ -88,11 +88,8 @@
   var ready = new Promise(function (r) { readyResolve = r; });
   setTimeout(function () { try { readyResolve(); } catch (e) { } }, 20000);
 
-  /* (٢) skipWaiting محكوم بقاعدتين:
-     - مايتنفذش قبل ما التثبيت (تخزين القشرة) يخلص.
-     - لو فيه نسخة قديمة شغالة (تحديث)، مايتنفّذش لوحده: بيستنى رسالة 'skip'
-       من الصفحة (زرار «حدّث الآن»). أول تثبيت أصلًا بيتفعّل عادي.
-     وبكده النسخة الجديدة تفضل «مستنية» والكاش القديم مايتمسحش، والزرار يضوي. */
+  /* (٢) skipWaiting بعد ما التثبيت يخلص على طول — التحديث مابيستناش دوسة.
+     مفيش reload للصفحة المفتوحة: أول تنقّل جديد بياخد الملفات الجديدة. */
   var skipRequested = false;
   var hadController = false;
   try { hadController = !!(self.registration && self.registration.active); } catch (e) { }
@@ -105,7 +102,6 @@
   if (_skip) {
     self.skipWaiting = function () {
       ready.then(function () {
-        if (!skipRequested && hadController) return; /* استنى دورك */
         try { _skip(); } catch (e) { }
       });
       return Promise.resolve();
@@ -147,7 +143,7 @@
 
 /* ===== كود التطبيق الأصلي كما هو ===== */
 // Service worker: القشرة بتتثبت، وcharacters.json (٤ ميجا) بيتنزّل في الخلفية بعد الفتح.
-const BUILD = 'bcx-6d6b86a8e2-tpl36ae54';
+const BUILD = 'bcx-20261211-1315';
 const CACHE = 'bcx-' + BUILD;
 const PREV = ['bcx-c4063c5946-tpl36ae53', 'bcx-c4063c5946-tpl36ae52', 'bcx-bc8282501e-tpl36ae51', 'bcx-c1ed7e9fae-tpl28e8', 'bcx-09ebab4b7e-tpl28e8', 'bcx-09ebab4b7e', 'bcx-dfdc07e84f', 'bcx-bba2d934f9', 'bcx-2c1d8e0a4e', 'bcx-cc22d261ae', 'bcx-f24cf7f28e', 'bcx-0076d45276', 'bcx-b407ff4fd2', 'bcx-a677b25166', 'bcx-57a5bfcf8e-rb1', 'bcx-e9811c8f9c', 'bcx-d36a25f192', 'bcx-23a27ab3b6', 'bcx-10792580a0', 'bcx-afd2d26560', 'bcx-c4f81d67be', 'bcx-3d9eb87eb2', 'bcx-a8481a38a7', 'bcx-93dce1ffa9', 'bcx-3929d5e78b', 'bcx-b766a8a033', 'bcx-0eddda24b2', 'bcx-9d02f7ae41']; /* نسختين لورا للصفحات المفتوحة */
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'appbar.css', 'appbar.js', 'manifest.webmanifest', 'data/portraits.json', 'data/charbooks.json', 'data/characters-lite.json', 'data/kin.json', 'fonts/markazi.woff2', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', '/boot-guard.js', '/update-pill.js'];
@@ -160,7 +156,7 @@ async function shellOf(c) {
 }
 async function fromCaches(req) {
   for (const name of [CACHE].concat(PREV)) {
-    try { const c = await caches.open(name); const h = await c.match(req, { ignoreSearch: true }); if (h) return h; } catch (e) { }
+    try { const c = await caches.open(name); const h = (req.mode === 'navigate' ? await c.match(req, { ignoreSearch: true }) : null) || (await c.match(req)); if (h) return h; } catch (e) { }
   }
   return null;
 }
@@ -186,7 +182,7 @@ self.addEventListener('install', e => {
 self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith('bcx-') && k !== CACHE && PREV.indexOf(k) < 0) await caches.delete(k);
+    for (const k of await caches.keys()) if (k.startsWith('bcx-') && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
   })());
 });
